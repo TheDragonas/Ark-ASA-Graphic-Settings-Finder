@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARK-Grafik-Konfigurator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#13221c;--pan:#1c3028;--pan2:#26403520;--line:#3b5648;--ink:#f2f1e6;--mut:#b7c5b6;--sand:#e6d2a0;--hot:#ff8463}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:22px;font-weight:700}h2{font-size:clamp(28px,2.4vw,40px);line-height:1.08;font-weight:700;text-wrap:balance}h3{font-size:18px;font-weight:600}
+a{color:var(--sand)}button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--pan)}
+button:hover{border-color:var(--sand)}button.main{background:var(--sand);color:#1b2219;border-color:var(--sand);font-weight:600}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--line)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:2100px;margin:0 auto}
+nav{border-right:1px solid var(--line);padding:0 0 170px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+nav h4{margin:18px 14px 4px 24px;font-size:14px;font-weight:600;color:var(--sand)}nav p{margin:14px 24px}
+.find{position:sticky;top:0;background:var(--bg);padding:14px 14px 8px 24px;z-index:1}.find input{width:100%;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--pan)}
+nav a{display:flex;justify-content:space-between;gap:10px;padding:8px 14px 8px 24px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a span{color:var(--mut);font-size:14px;text-align:right}nav a:hover{background:var(--pan)}
+nav a[aria-current]{background:var(--sand);color:#1b2219;font-weight:600}nav a[aria-current] span{color:#3d432f}
+main{padding:24px clamp(16px,2vw,40px) 130px}
+.top{display:grid;gap:10px;margin-bottom:20px}.top p{max-width:78ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);gap:28px;align-items:start}
+
+.cmp{position:relative;aspect-ratio:16/8.6;background:#0b1511;border-radius:6px;overflow:hidden;touch-action:pan-y;cursor:ew-resize;user-select:none}
+.cmp .L{position:absolute;inset:0;pointer-events:none}.cmp .L>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:bottom;pointer-events:none}/* oberster Streifen mit der FPS-Anzeige des Autors fällt weg */
+.cmp .r{clip-path:inset(0 0 0 var(--x,50%))}
+.grip{position:absolute;top:0;bottom:0;left:var(--x,50%);width:44px;margin-left:-22px;padding:0;border:0;background:none;cursor:ew-resize;min-height:0}
+.grip::before{content:"";position:absolute;inset:0 auto 0 50%;width:3px;margin-left:-1.5px;background:var(--ink)}
+.grip::after{content:"◂ ▸";position:absolute;top:50%;left:50%;translate:-50% -50%;background:var(--ink);color:#1b2219;border-radius:20px;padding:6px 9px;font-size:15px;line-height:1;white-space:nowrap}
+.tag{position:absolute;bottom:12px;background:#0b1511d9;padding:5px 11px;border-radius:4px;font-weight:600;pointer-events:none;max-width:46%}
+.tag.c{top:12px;bottom:auto;left:12px;font-size:14px;font-weight:500;color:var(--ink);max-width:80%}.tag.a{left:12px;color:var(--sand)}.tag.b{right:12px;text-align:right}
+.msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;padding:20px;background:#0b1511;color:var(--mut)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.bar2 button{min-height:40px;padding:6px 12px;font-size:15px}.bar2 button[aria-pressed=true]{border-color:var(--sand);color:var(--sand)}
+.bar2 .sp{flex:1}
+.fs:fullscreen{display:grid;place-content:center;background:#0b1511}.fs:fullscreen .cmp{border-radius:0;width:min(100vw,186vh)}
+.facts{display:grid;gap:10px;margin-top:18px;max-width:84ch}
+.facts b{color:var(--sand);font-weight:600}
+.vids{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:15px}.vids li{margin:0;display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 14px;color:var(--mut)}
+.kind{display:block;margin-bottom:6px;font-size:15px;color:var(--mut)}.kind b{color:var(--ink);font-weight:600}
+.hint{padding:12px 16px;border:1px solid var(--sand);border-radius:6px;margin-bottom:16px;max-width:90ch}
+.steps{display:grid;gap:24px;max-width:1080px}.steps section{display:grid;gap:10px}.steps p{max-width:84ch}.path{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.path pre{flex:1 1 420px;margin:0}
+.guide{border-top:1px solid var(--line);margin-top:34px;padding-top:24px}.guide h4,.steps h4{margin:0;font-size:17px;font-weight:600;color:var(--sand)}
+
+.opts{display:grid;gap:10px;border:0;margin:0;padding:0}
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--pan);cursor:pointer}
+.opt:hover{border-color:var(--mut)}.opt:has(:checked){border-color:var(--sand);background:#2b4236}
+.opt input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--sand)}
+.opt strong{font-size:18px}.opt .cost{font-size:22px;font-weight:700;line-height:1.2;text-align:right;white-space:nowrap}
+.opt .cost.txt{font-size:15px;font-weight:500;color:var(--mut);padding-top:3px}
+.opt .d{grid-column:2/4;font-size:15px;color:var(--mut)}
+.opt .m{grid-column:2/4;height:7px;background:#0b1511;border-radius:4px;overflow:hidden}.opt .m i{display:block;height:100%;background:var(--hot)}
+.bad{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:4px;font-size:13px;font-weight:500;border:1px solid var(--line);color:var(--mut)}
+.bad.rec{background:var(--sand);border-color:var(--sand);color:#1b2219}
+
+.rows{display:grid;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row p{font-size:15px;color:var(--mut);max-width:84ch}.row code,.small code{color:var(--sand);overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap}.seg button{border-radius:0;margin-left:-1px;padding:8px 14px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button[aria-pressed=true]{background:var(--sand);color:#1b2219;border-color:var(--sand);font-weight:600}
+input[type=number]{width:150px}.row input[type=text],.row input[type=password]{width:min(340px,100%)}
+.row input{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--pan)}
+
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 40px;margin:8px 0 24px}
+.big div{border-top:3px solid var(--sand);padding-top:8px}.big b{display:block;font-size:44px;line-height:1.1;font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}.act button{min-height:52px;font-size:17px;padding:10px 22px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px}
+ol{margin:10px 0 0;padding-left:22px}li{margin:6px 0}
+.scroll{overflow:auto}.guide .scroll{max-height:460px;padding-right:12px}table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}td:nth-child(n+2){white-space:nowrap}
+pre{margin:8px 0;padding:12px;background:#0b1511;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Consolas,monospace}
+.drop{border:2px dashed var(--line);border-radius:6px;padding:16px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+body.over .drop{border-color:var(--hot)}
+
+footer{position:fixed;inset:auto 0 0 0;background:#0e1a15;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:10px 24px;z-index:5}
+footer .est{display:flex;flex-wrap:wrap;gap:2px 24px;flex:1}footer .est b{font-size:22px;color:var(--sand)}
+@media(max-width:1150px){.wrap{display:block}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:0}.find{padding:10px 16px}#nav{display:flex;overflow-x:auto}nav h4{flex:none;margin:12px 6px 0 16px}nav a{flex:none;padding:12px 14px}nav a span{display:none}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.vids li{grid-template-columns:minmax(0,1fr);margin-bottom:6px}header,footer{padding-inline:16px}.row{grid-template-columns:minmax(0,1fr)}.row input{width:100%!important}footer .est{flex:1 0 100%;font-size:14px;justify-content:space-between}footer .est b{font-size:17px}footer button{flex:1}.presets span{display:none}.presets button{min-height:40px;padding:5px 11px;font-size:14px}.tag{font-size:14px}td:nth-child(n+2){white-space:normal}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ARK-Grafik-Konfigurator</h1>
+  <div class="presets" id="presets"><span class="mut">Vorlage laden:</span></div>
+</header>
+<div class="wrap">
+  <nav aria-label="Einstellungen"><div class="find"><input type="search" id="find" placeholder="Einstellung suchen" aria-label="Einstellung suchen"></div><div id="nav"></div></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<footer>
+  <div class="est" aria-live="polite"><span>Gegenüber alles auf Epic <b id="e1"></b></span><span id="e2w">Gegenüber deiner Datei <b id="e2"></b></span></div>
+  <button id="get">Dateien holen</button><button id="prev">Zurück</button><button id="next" class="main">Weiter</button>
+</footer>
+<script>
+'use strict';
+/* ---------- INI lesen und schreiben ---------- */
+const SG='/Script/ShooterGame.ShooterGameUserSettings', SYS='SystemSettings';
+const SECT={FrameGenerationMethod:'Startup',FrameGenerationMultiplier:'Startup',DLSSQualityMode:'Startup',SuperResolutionSystem:'Startup',DinoCountMultiplier:'ServerSettings',AutoSavePeriodMinutes:'ServerSettings'};
+const secOf=k=>k.startsWith('r.')?SYS:k.startsWith('sg.')?'ScalabilityGroups':SECT[k]||SG;
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const lineRe=(k,f='im')=>new RegExp('^[ \\t]*'+esc(k)+'[ \\t]*=[ \\t]*([^\\r\\n]*?)[ \\t]*(?=\\r?$)',f);
+const getKey=(t,k)=>{const m=t.match(lineRe(k));return m?m[1]:null};
+function setKey(t,k,v){
+  if(v===null)return t.replace(new RegExp('^[ \\t]*'+esc(k)+'[ \\t]*=[^\\r\\n]*(\\r?\\n|$)','gim'),'');
+  if(lineRe(k).test(t))return t.replace(lineRe(k,'gim'),()=>k+'='+v);
+  const nl=t.includes('\r\n')?'\r\n':'\n',sec=secOf(k),h=new RegExp('^\\['+esc(sec)+'\\][ \\t]*(?:\\r?\\n|$)','im').exec(t);
+  if(!h)return t.replace(/\s*$/,'')+nl+nl+'['+sec+']'+nl+k+'='+v+nl;
+  const from=h.index+h[0].length,rest=t.slice(from),n=rest.search(/^\[/m),body=n<0?rest:rest.slice(0,n),keep=body.replace(/\s*$/,'');
+  const head=t.slice(0,from).replace(/(\r?\n)?$/,nl);
+  return head+(keep?keep+nl:'')+k+'='+v+nl+(body.slice(keep.length).replace(/^\r?\n/,'')||(n<0?'':nl))+(n<0?'':rest.slice(n));
+}
+/* Unreal speichert INIs mit Sonderzeichen als UTF-16, deshalb Kodierung merken und beibehalten */
+function decode(buf){const b=new Uint8Array(buf);if(b[0]===255&&b[1]===254)return{enc:'utf-16le',text:new TextDecoder('utf-16le').decode(b.subarray(2))};
+  const bom=b[0]===239&&b[1]===187&&b[2]===191;return{enc:bom?'utf-8-bom':'utf-8',text:new TextDecoder('utf-8').decode(b)}}
+function encode({enc,text}){if(enc==='utf-16le'){const o=new Uint8Array(2+text.length*2);o[0]=255;o[1]=254;for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);o[2+2*i]=c&255;o[3+2*i]=c>>8}return o}
+  const u=new TextEncoder().encode(text);return enc==='utf-8-bom'?new Uint8Array([239,187,191,...u]):u}
+
+/* Echte Spielbilder, auf denen ein Effekt nachgestellt wird. Gezeichnet wird nur im Browser, die Fotos bleiben beim Autor */
+const W=1280,H=720;
+const rn=a=>{a=(a*48271+977)%2147483647;const f=()=>{a=(a*16807)%2147483647;return a/2147483647};f();return f};
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+const dot=(g,x,y,a,b,s)=>{g.fillStyle=s;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+const glow=(g,x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,c.replace(/[\d.]+\)$/,'0)'));g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
+const FX={
+ flt:(g,i,f)=>{g.filter=f;g.drawImage(i,0,0,W,H);g.filter='none'},
+ bloom:(g,i)=>{g.drawImage(i,0,0,W,H);const[c,e]=cv(W/4,H/4);e.filter='brightness(.85) contrast(2.6)';e.drawImage(i,0,0,W/4,H/4);g.globalCompositeOperation='screen';for(const[b,o]of[[6,.9],[20,.8],[48,.7]]){g.globalAlpha=o;g.filter=`blur(${b}px)`;g.drawImage(c,0,0,W,H)}},
+ shaft:(g,i,[sx,sy])=>{g.drawImage(i,0,0,W,H);const[c,e]=cv(W/2,H/2),q=rn(6);e.scale(.5,.5);for(let k=0;k<16;k++){const t=.35+k*.155+q()*.06,w=.01+q()*.032,l=1000,r=e.createRadialGradient(sx,sy,20,sx,sy,l);r.addColorStop(0,`rgba(255,240,200,${.4+q()*.3})`);r.addColorStop(1,'rgba(255,240,200,0)');e.fillStyle=r;e.beginPath();e.moveTo(sx,sy);e.lineTo(sx+Math.cos(t-w)*l,sy+Math.sin(t-w)*l);e.lineTo(sx+Math.cos(t+w)*l,sy+Math.sin(t+w)*l);e.fill()}g.globalCompositeOperation='screen';g.filter='blur(9px)';g.drawImage(c,0,0,W,H)},
+ blur:(g,i,d)=>{for(let k=0;k<24;k++){g.globalAlpha=1/(k+1);g.drawImage(i,(k-11.5)*d/12-d,-6,W+2*d,H+12)}},
+ grain:(g,i)=>{g.drawImage(i,0,0,W,H);const[c,e]=cv(W/2,H/2),m=e.createImageData(W/2,H/2),q=rn(41);for(let k=0;k<m.data.length;k+=4){m.data[k]=m.data[k+1]=m.data[k+2]=q()*255;m.data[k+3]=62}e.putImageData(m,0,0);g.globalCompositeOperation='overlay';g.imageSmoothingEnabled=false;g.drawImage(c,0,0,W,H)},
+ ghost:(g,i,l)=>l.forEach(([x,y,a],k)=>{g.globalAlpha=1/(k+1);g.setTransform(1.05,a,-a,1.05,x-32+a*H/2,y-18-a*W/2);g.drawImage(i,0,0,W,H)}),
+ zoom:(g,i,z)=>g.drawImage(i,W/2-W*z/2,H*.55-H*z*.55,W*z,H*z),
+ lag:(g,i)=>{g.drawImage(i,0,0,W,H);const q=rn(19);g.filter='blur(18px)';for(let k=0;k<60;k++)dot(g,W-q()**1.5*560,q()*H,40+q()*70,30+q()*50,'rgba(4,8,6,.5)')},
+ torpor:(g,i)=>{g.filter='blur(6px) saturate(.4) brightness(.8)';g.drawImage(i,0,0,W,H);g.globalAlpha=.45;g.drawImage(i,26,0,W,H);g.filter='none';g.globalAlpha=1;const r=g.createRadialGradient(W/2,H/2,150,W/2,H/2,720);r.addColorStop(0,'rgba(10,6,20,0)');r.addColorStop(1,'rgba(10,6,20,.96)');g.fillStyle=r;g.fillRect(0,0,W,H)},
+ /* interne Auflösung: Ausschnitt mit weniger Bildpunkten rechnen und wieder vergrössern */
+ res:(g,i,k)=>{const s=i.naturalWidth/2560,cw=760,ch=427,[c,e]=cv(Math.round(cw*k),Math.round(ch*k));e.drawImage(i,980*s,560*s,cw*s,ch*s,0,0,c.width,c.height);g.drawImage(c,0,0,W,H)},
+ fire:(g,i)=>{g.drawImage(i,0,0,W,H);const q=rn(8),x=712,y=318;g.globalCompositeOperation='screen';for(let k=0;k<26;k++){const t=q();dot(g,x+(q()-.5)*30*(1-t),y-t*95,13*(1-t)+3,24*(1-t)+5,`rgba(255,${120+t*70|0},40,.3)`)}for(let k=0;k<46;k++)dot(g,x+(q()-.5)*150,y-20-q()*230,1.8,1.8,`rgba(255,${150+q()*90|0},70,.95)`);g.globalCompositeOperation='source-over';for(let k=0;k<30;k++){const t=k/30;dot(g,x+Math.sin(t*5)*26,y-100-t*210,16+t*34,14+t*26,`rgba(120,110,110,${.075*(1-t)})`)}},
+ skin:(g,i)=>{g.drawImage(i,0,0,W,H);const[c,e]=cv(W,H);e.filter='contrast(1.18) brightness(1.12) saturate(.5)';e.drawImage(i,0,0,W,H);e.filter='blur(6px)';e.globalCompositeOperation='destination-in';e.beginPath();e.ellipse(652,540,92,215,0,0,7);e.fill();g.drawImage(c,0,0)},
+ flies:(g,i)=>{g.drawImage(i,0,0,W,H);const q=rn(31);for(let k=0;k<80;k++)glow(g,(k%2?880:330)+(q()+q()-1)*380,400+(q()+q()-1)*230,5+q()*8,'rgba(222,255,120,.95)')},
+ blood:(g,i)=>{g.drawImage(i,0,0,W,H);const q=rn(12);for(let k=0;k<90;k++){const a=q()*6.28,m=q()**1.6*150;dot(g,650+Math.cos(a)*m*1.3,400+Math.sin(a)*m*.6,2+q()*9*(1-m/170),1.5+q()*5*(1-m/170),`rgba(${110+q()*40|0},8,6,.8)`)}},
+ water:(g,i,n)=>{g.filter='blur(1.5px) saturate(.7)';g.drawImage(i,0,0,W,H);g.filter='none';g.fillStyle='rgba(6,78,98,.66)';g.fillRect(0,0,W,H);const r=g.createLinearGradient(0,0,0,H);r.addColorStop(0,'rgba(170,240,240,.4)');r.addColorStop(1,'rgba(0,26,46,.55)');g.fillStyle=r;g.fillRect(0,0,W,H);const q=rn(14);for(let k=0;k<150*n;k++){const y=q()*H,x=640+Math.sin(y/70+k)*50+(q()-.5)*(130+(H-y)*.5),R=2+q()*9;g.strokeStyle='rgba(225,252,255,.8)';g.lineWidth=1.4;g.beginPath();g.arc(x,y,R,0,7);g.stroke();dot(g,x-R*.35,y-R*.35,R*.22,R*.22,'rgba(255,255,255,.9)')}},
+ dust:(g,i)=>{g.drawImage(i,0,0,W,H);const q=rn(8);for(let k=0;k<110;k++){const a=q()*2-1,t=q();dot(g,640+a*190,650-t*130*(1-Math.abs(a)*.6),10+t*30,7+t*20,`rgba(226,206,172,${.34*(1-t*.6)})`)}for(let k=0;k<40;k++)dot(g,640+(q()*2-1)*180,650-q()*130,2.4,2,'rgba(96,76,52,.9)')},
+ prints:(g,i)=>{g.drawImage(i,0,0,W,H);for(let k=0;k<9;k++){const t=k/9,s=1.15-t*.8,x=560+t*70+(k%2?34:-34)*s,y=640-t*330;dot(g,x,y,17*s,12*s,'rgba(52,38,24,.55)');dot(g,x-2*s,y+13*s,10*s,7*s,'rgba(52,38,24,.5)');dot(g,x+2*s,y-13*s,13*s,2.4*s,'rgba(255,238,206,.28)')}},
+ range:(g,i,r)=>{g.drawImage(i,0,0,W,H);if(!r)return;g.fillStyle='rgba(230,210,160,.16)';g.strokeStyle='#ffe9b4';g.lineWidth=5;g.setLineDash([18,12]);g.beginPath();g.ellipse(640,735,r,r*.52,0,0,7);g.fill();g.stroke()},
+ panel:(g,i,k)=>{g.drawImage(i,0,0,W,H);const w=330,h=176,[c,e]=cv(Math.round(w*k),Math.round(h*k));e.scale(k,k);e.fillStyle='rgba(8,22,30,.9)';e.fillRect(0,0,w,h);e.strokeStyle='#8fd3e0';e.lineWidth=3;e.strokeRect(2,2,w-4,h-4);e.fillStyle='#e8f6f8';e.font='600 28px Saira,"Segoe UI",sans-serif';e.fillText('Lagerkiste',18,40);e.font='20px Saira,"Segoe UI",sans-serif';e.fillText('Rohes Fleisch   34',18,80);e.fillText('Feuerstein   210',18,109);e.fillText('Holz   95 / 300',18,138);e.fillStyle='#8fd3e0';e.fillRect(18,154,150,7);g.drawImage(c,400,190,w*1.45,h*1.45)}
+};
+const fxDraw=(img,v)=>{const[c,g]=cv(W,H);FX[v.fx](g,img,v.p);return c};
+/* Alle übrigen Schlüssel der GameUserSettings.ini. Zeile: Schlüssel|Name|Beschreibung. «?» am Anfang: Bedeutung nur aus dem Namen abgeleitet */
+const SRV='Gilt nur für Spiele, die du selbst hostest. Auf fremden Servern bestimmt der Betreiber.',NOFPS='Kein Einfluss auf das Bild.';
+const REST=[
+{id:'anzeige',nav:'Helligkeit und HDR-Werte',t:'Helligkeit, Farbraum und HDR-Werte',p:'Reine Anpassung an deinen Monitor.',k:`
+Gamma1|Gamma 1|?Helligkeitskurve, erster Wert.
+Gamma2|Gamma 2|?Helligkeitskurve, zweiter Wert.
+TheGammaCorrection|Gamma-Korrektur|?Regler für die Gesamthelligkeit.
+bOCIOIsEnabled|OCIO-Farbumrechnung|Farbumrechnung nach dem ACES-Standard. Ausschalten verändert die Farben im ganzen Bild.
+OCIOColorSpace|OCIO-Farbraum|?Nummer des Zielfarbraums.
+OCIODisplayView|OCIO-Ansicht|?Nummer der Anzeigevariante.
+OCIOAsset|OCIO-Profil|Pfad zum Farbprofil im Spiel. Nicht ändern, sonst können Farben fehlen.
+bUseHDRDisplayCalibration|HDR-Kalibrierung|?Eigene HDR-Kalibrierwerte verwenden.
+HDRDisplayMaxLuminance|HDR-Spitzenhelligkeit|Hellster Wert des Monitors in Nits.
+HDRDisplayMidLuminance|HDR-Mittelwert|?Mittlere Helligkeit in Nits.
+HDRDisplayMinLuminance|HDR-Schwarzwert|?Dunkelster Wert.
+HDRDisplayOutputNits|HDR-Ausgabe|Ziel-Spitzenhelligkeit der Ausgabe in Nits.
+HDRPaperWhiteNits|HDR-Papierweiss|Helligkeit einer weissen Fläche in Nits.
+bIsHDRUILuminanceSeparate|Eigene HUD-Helligkeit|?Helligkeit der Anzeigen getrennt vom Bild einstellen.
+HDRUILuminanceNits|HUD-Helligkeit in HDR|?Helligkeit der Anzeigen in Nits.
+DOFSettingInterpTime|Tiefenunschärfe-Übergang|?Dauer, bis sich die Tiefenunschärfe anpasst.`},
+{id:'technik',nav:'Auflösung und Technik',t:'Auflösung, Monitor und Grafiktechnik',p:'Diese Werte steuert normalerweise das Spielmenü oder DLSS. Ändere sie nur gezielt. FPS-Einbusse je nach Zeile.',k:`
+ResolutionSizeX|Auflösung Breite|Bildpunkte in der Breite, am besten wie dein Monitor.
+ResolutionSizeY|Auflösung Höhe|Bildpunkte in der Höhe, am besten wie dein Monitor.
+ScreenPercentage|Auflösungsskala|Interne Auflösung. Mit DLSS bestimmt die DLSS-Stufe diesen Wert.
+sg.ResolutionQuality|Auflösungsgruppe|Unreal-Gruppe für die interne Auflösung. 0 heisst, das Spiel entscheidet.
+bUseDesiredScreenHeight|Wunschhöhe verwenden|?Alternative Bildhöhe verwenden.
+DesiredScreenWidth|Fensterbreite|Breite im Fenstermodus.
+DesiredScreenHeight|Fensterhöhe|Höhe im Fenstermodus.
+PreferredFullscreenMode|Bevorzugter Vollbildmodus|0 ist exklusives Vollbild, 1 randlos.
+DisplayIndex|Monitor-Nummer|Welcher Monitor benutzt wird. -1 heisst automatisch.
+DisplayID|Monitor-Kennung|?Kennung des gewählten Monitors.
+DynamicResolutionFrameTarget|Ziel der dynamischen Auflösung|?Bildrate, auf die die dynamische Auflösung zielt.
+ReflexEnabled|NVIDIA Reflex|Senkt die Eingabeverzögerung. -1 heisst, das Spiel entscheidet.
+bEnableReflex|Reflex, älterer Schalter|?Älterer Schalter für Reflex.
+LowLatencyEnabled|Modus für geringe Verzögerung|?-1 heisst, das Spiel entscheidet.
+EnableDLSS|DLSS, älterer Schalter|?Älterer Schalter. Aktiv ist DLSSQualityMode auf der Seite DLSS.
+bEnableDLFG|DLSS Frame Generation, älterer Schalter|?Älterer Schalter. Aktiv sind die Werte auf der Seite Frame Generation.
+SuperResolutionQualityLevel|Upscaling-Stufe, älterer Wert|?Älterer Wert für Upscaling.
+FSRQualityMode|FSR-Stufe|Nur wirksam, wenn du FSR statt DLSS benutzt.
+GraphicsQuality|Grafik-Preset|?Zuletzt gewähltes Preset. Einzelwerte bleiben davon unberührt.
+bDisableShadows|Alle Schatten aus|?Schaltet Schatten komplett ab. Sieht deutlich schlechter aus.
+HFSQuality|HFS-Stufe|?Vermutlich Geländeschatten aus dem alten ARK.
+PreventDetailGraphics|Detailgrafik verhindern|?Vermutlich weniger Kleindetails.
+ActiveLingeringWorldTiles|Weltkacheln im Speicher|?Wie viele verlassene Weltkacheln geladen bleiben. Mehr braucht mehr Arbeitsspeicher.
+bDontReduceGameResolutionInInventory|Volle Auflösung im Inventar|Aus heisst, das Spiel senkt die Auflösung hinter dem offenen Inventar und spart Leistung.
+bDisablePaintings|Malereien ausblenden|?Blendet Bemalungen anderer Spieler aus.
+HideEnemyStructureCosmeticsMode|Gegnerische Baukosmetik|?NONE zeigt alles.`},
+{id:'hud',g:'Oberfläche und Steuerung',nav:'HUD und Namen',t:'HUD, Namen und Hinweise',p:NOFPS,k:`
+bMinimalUI|Reduziertes HUD|Zeigt nur die wichtigsten Anzeigen.
+UIScaling|Grösse der Oberfläche|1 ist normal.
+UIQuickbarScaling|Grösse der Schnellleiste|1 ist normal.
+bShowStatusNotificationMessages|Statusmeldungen|Meldungen wie Hunger oder Kälte.
+ItemNotificationMode|Gegenstandsmeldungen|Gültig ist unter anderem MINIMAL.
+TopNotificationMode|Meldungen oben|?Darstellung der Hinweise am oberen Rand.
+bFloatingNames|Schwebende Namen|Namen über Spielern und Dinos.
+MinimalFloatingNameSetting|Knappe Namensanzeige|?Kürzere Namensschilder.
+bHideFloatingPlayerNames|Spielernamen ausblenden|Nur Namen von Spielern.
+bSpectatorManualFloatingNames|Namen als Zuschauer|?Namen im Zuschauermodus von Hand einblenden.
+bForceShowItemNames|Gegenstandsnamen immer zeigen|Beschriftet alle Gegenstände.
+HideItemTextOverlay|Text auf Symbolen ausblenden|Entfernt den Namen auf Gegenstandssymbolen.
+bPreventColorizedItemNames|Einfarbige Gegenstandsnamen|Keine Farben nach Qualität.
+FloatingTooltipPlayerMode|Tooltip: Spieler|?Darstellung der schwebenden Infos.
+FloatingTooltipDinoMode|Tooltip: Dinos|?Darstellung der schwebenden Infos.
+FloatingTooltipStructureMode|Tooltip: Bauten|?Darstellung der schwebenden Infos.
+FloatingTooltipDroppedItemsMode|Tooltip: Fallengelassenes|?Darstellung der schwebenden Infos.
+StructureTooltipMaxSpeedMultiply|Tooltip bei Bewegung|?Bis zu welchem Tempo Bau-Tooltips erscheinen.
+bNoTooltipDelay|Tooltips sofort zeigen|Ohne Wartezeit.
+bToggleExtendedHUDInfo|Erweiterte Infos umschalten|Taste einmal drücken statt halten.
+bShowInfoButtons|Info-Knöpfe|?Hilfeknöpfe in den Menüs.
+bForceShowRadialWheelTexts|Text im Auswahlrad|Beschriftung immer anzeigen.
+bShowRTSKeyBinds|Tasten im Strategiemodus|?Tastenhinweise einblenden.
+bTemperatureF|Temperatur in Fahrenheit|Aus heisst Celsius.
+bSuppressAdminIcon|Admin-Symbol verbergen|Kein Symbol neben deinem Namen im Chat.
+bDisableNameYourTamePopup|Namensfrage beim Zähmen aus|Kein Fenster nach dem Zähmen.
+bPreventBiomeWalls|Biomgrenzen ausblenden|?Bezieht sich auf die Wände zwischen Biomen auf Genesis.
+SelectedMainMenuIntro|Hintergrund im Hauptmenü|?Auto wechselt selbst.`},
+{id:'karte',nav:'Karte und Fadenkreuz',t:'Karte, Markierungen und Fadenkreuz',p:NOFPS,k:`
+bShowPingsOnMap|Pings auf der Karte|
+bShowPlayersOnMap|Spieler auf der Karte|
+bShowDinosOnMap|Dinos auf der Karte|
+bShowBedsOnMap|Betten auf der Karte|
+bShowMissionsOnMap|Missionen auf der Karte|
+bShowWaypointsOnMap|Wegpunkte auf der Karte|
+bMinimapOverlayUseLowOpacity|Minikarte durchsichtiger|
+SavedMainMapZoom|Zoom der grossen Karte|
+SavedOverlayMapZoom|Zoom der Minikarte|
+bAutomaticallyCreatePOIOnDeath|Markierung beim Tod|Setzt automatisch einen Punkt an deinem Todesort.
+bSaveLastDeathMark|Todesort merken|
+MaxLastDeathMark|Anzahl gemerkter Todesorte|
+bAutomaticallyCreateWaypointOnTamingCreatures|Wegpunkt beim Zähmen|Markiert Dinos, die du gerade zähmst.
+bPreventCrosshair|Fadenkreuz aus|
+CrosshairScale|Fadenkreuz-Grösse|1 ist normal.
+CrosshairOpacity|Fadenkreuz-Deckkraft|0 unsichtbar, 1 voll deckend.
+CrosshairColor|Fadenkreuz-Farbe|Rot, Grün, Blau und Deckkraft von 0 bis 1.
+CrosshairColorOverEnemy|Farbe über Gegnern|Rot, Grün, Blau und Deckkraft von 0 bis 1.
+CrosshairColorOverAlly|Farbe über Verbündeten|Rot, Grün, Blau und Deckkraft von 0 bis 1.
+CrosshairColorHitmark|Farbe der Trefferanzeige|Rot, Grün, Blau und Deckkraft von 0 bis 1.
+CrosshairColorPickerValue|Farbwähler: normal|Position im Farbwähler des Menüs.
+CrosshairColorPickerValueOverEnemy|Farbwähler: Gegner|Position im Farbwähler des Menüs.
+CrosshairColorPickerValueOverAlly|Farbwähler: Verbündete|Position im Farbwähler des Menüs.
+CrosshairColorPickerValueHitmark|Farbwähler: Treffer|Position im Farbwähler des Menüs.
+bPreventHitMarkers|Trefferanzeige aus|
+bHideStructurePlacementCrosshair|Kein Fadenkreuz beim Bauen|`},
+{id:'inventar',nav:'Inventar',t:'Inventar und Kosmetik',p:NOFPS,k:`
+bLocalInventoryItemsShowAllItems|Eigenes Inventar: alles zeigen|Auch Inhalte aus Ordnern.
+bRemoteInventoryItemsShowAllItems|Fremdes Inventar: alles zeigen|Auch Inhalte aus Ordnern.
+bLocalInventoryCraftingShowAllItems|Eigene Herstellung: alles zeigen|
+bRemoteInventoryCraftingShowAllItems|Fremde Herstellung: alles zeigen|
+bCraftablesShowAllItems|Alle Baupläne zeigen|
+bRemoteInventoryShowEngrams|Engramme in Werkbänken zeigen|
+bRemoteInventoryShowCraftables|Nur Herstellbares in Werkbänken|?Filtert auf herstellbare Gegenstände.
+bEnableInventoryItemTooltips|Tooltips im Inventar|
+LocalItemSortType|Sortierung: eigene Gegenstände|Nummer der Sortierart.
+RemoteItemSortType|Sortierung: fremde Gegenstände|Nummer der Sortierart.
+LocalCraftingSortType|Sortierung: eigene Herstellung|Nummer der Sortierart.
+RemoteCraftingSortType|Sortierung: fremde Herstellung|Nummer der Sortierart.
+FilterTypeInventoryLocal|Filter: eigenes Inventar|Nummer des Filters.
+FilterTypeInventoryRemote|Filter: fremdes Inventar|Nummer des Filters.
+FilterTypeCustomCosmeticItems|Filter: Kosmetik|Nummer des Filters.
+FilterTypeCustomCosmeticSkins|Filter: Skins|Nummer des Filters.
+WorldMarketSortType|Sortierung: Weltmarkt|Nummer der Sortierart.
+WorldMarketSortType_Ally|Sortierung: Weltmarkt, Verbündete|Nummer der Sortierart.
+LocalMarketSortType|Sortierung: lokaler Markt|Nummer der Sortierart.
+LocalMarketSortType_Ally|Sortierung: lokaler Markt, Verbündete|Nummer der Sortierart.
+MarketFilterType|Filter: Markt|Nummer des Filters.
+bCustomCosmeticDefaultItemsTab|Kosmetik: Standardreiter|?Welcher Reiter zuerst offen ist.
+bCustomCosmeticLocalTabExpanded|Kosmetik: lokaler Reiter offen|?
+bCustomCosmeticsShowAllItems|Kosmetik: alles zeigen|
+bCustomCosmeticsDefaultSupressed|Kosmetik standardmässig unterdrücken|?
+CustomCosmeticSettings|Kosmetik-Auswahl|?Gespeicherte Auswahl.
+DisableDefaultCharacterItems|Keine Startgegenstände|?
+bRequestDefaultCharacterItemsOnce|Startgegenstände nur einmal|?`},
+{id:'steuerung',nav:'Steuerung und Kamera',t:'Steuerung und Kamera',p:NOFPS,k:`
+LookLeftRightSensitivity|Empfindlichkeit waagrecht|
+LookUpDownSensitivity|Empfindlichkeit senkrecht|
+bInvertLookY|Senkrecht umkehren|
+gyroSensitivity|Gyro-Empfindlichkeit|Bewegungssteuerung am Gamepad.
+bMenuGyro|Gyro in Menüs|
+virtualCursorSensitivity|Tempo des Gamepad-Zeigers|
+bDisableVirtualCursor|Gamepad-Zeiger aus|
+bDisableVirtualKeyboard|Bildschirmtastatur aus|
+radialSelectionSpeed|Tempo im Auswahlrad|
+bVibration|Vibration|
+bUIVibration|Vibration in Menüs|
+bUseGamepadAimAssist|Zielhilfe am Gamepad|RangeWeaponAlwaysOn heisst, nur für Fernwaffen aktiv.
+AimAssistStrengthMultiplier|Stärke der Zielhilfe|
+bHideGamepadItemSelectionModifier|Gamepad-Auswahlhilfe verbergen|?
+bToggleToTalk|Sprechen umschalten|Taste einmal drücken statt halten.
+EmoteKeyBind1|Emote auf Taste 1|Nummer des Emotes.
+EmoteKeyBind2|Emote auf Taste 2|Nummer des Emotes.
+bEnableASACamera|ASA-Kamera|Neue Verfolgerkamera statt der alten.
+bThirdPersonPlayer|Verfolgeransicht|Blick von hinten auf deine Figur.
+bFirstPersonRiding|Reiten aus der Ich-Sicht|
+bFirstPersonShipDriving|Schiffe aus der Ich-Sicht|
+bFPVClimbingGear|Klettern aus der Ich-Sicht|
+bFPVGlidingGear|Gleiten aus der Ich-Sicht|
+bUseOldThirdPersonCameraOffset|Alter Kameraversatz|?Kameraposition aus dem alten ARK.
+bUseOldThirdPersonCameraTrace|Alte Kamerakollision|?Verhalten an Wänden aus dem alten ARK.
+bDisableTPVCameraInterpolation|Kamera ohne Nachziehen|Kamera folgt sofort statt weich.
+bForceTPVCameraOffset|Kameraversatz erzwingen|?
+TPVCameraHorizontalOffsetFactor|Kamera seitlich versetzen|0 ist mittig.
+CurrentCameraModeIndex|Kameramodus zu Fuss|Nummer des Modus.
+CurrentDinoCameraModeIndex|Kameramodus auf Dinos|Nummer des Modus.
+CameraZoomPerDinoNameTag|Zoom je Dino|Gespeicherter Zoom, zum Beispiel für den Mek.
+CameraHeightPerDinoNameTag|Kamerahöhe je Dino|
+bDisableMeleeCameraSwingAnims|Kamerawackeln im Nahkampf aus|`},
+{id:'ton',nav:'Ton und Begleiter',t:'Ton, Untertitel und Begleiter',p:NOFPS+' Lautstärken gehen von 0 bis 1.',k:`
+MasterAudioVolume|Gesamtlautstärke|
+MusicAudioVolume|Musik|
+SFXAudioVolume|Effekte|
+AmbientSoundVolume|Umgebung|
+VoiceAudioVolume|Sprachchat|
+CharacterAudioVolume|Figuren|
+SoundUIAudioVolume|Oberfläche|
+AudioQualityLevel|Tonqualität|?Nummer der Stufe.
+EnableMovementSounds|Bewegungsgeräusche|
+bPreventInventoryOpeningSounds|Inventar lautlos öffnen|
+bPreventItemCraftingSounds|Herstellen ohne Ton|
+PlayHUDRolloverSound|Ton beim Überfahren|Geräusch, wenn die Maus über Knöpfe fährt.
+PlayActionWheelClickSound|Ton im Auswahlrad|
+DisableMenuMusic|Menümusik aus|
+DisableLoadScreenMusic|Musik beim Laden aus|
+StopExplorerNoteAudioOnClose|Notiz-Ton stoppen|Beendet die Tonspur beim Schliessen der Notiz.
+bUseGamepadSpeaker|Lautsprecher im Gamepad|
+DisableSubtitles|Untertitel aus|
+ShowExplorerNoteSubtitles|Untertitel bei Notizen|
+CompanionSubtitleVerbosityLevel|Untertitel des Begleiters|Höher heisst ausführlicher.
+CompanionReactionVerbosity|Gesprächigkeit des Begleiters|Höher heisst ausführlicher.
+CompanionIsHiddenState|Begleiter ausblenden|
+EnableRespawnReactions|Kommentar beim Respawn|
+EnableSayHelloReactions|Begrüssungen|
+EnableEmoteReactions|Kommentar zu Emotes|
+EnableDeathReactions|Kommentar beim Tod|
+EnableEnvironmentalReactions|Kommentar zur Umgebung|`},
+{id:'chat',nav:'Chat, Netz, Serverliste',t:'Chat, Netzwerk und Serverliste',p:NOFPS,k:`
+bShowChatBox|Chatfenster|
+bChatShowTribeName|Stammesname im Chat|
+bChatShowSteamName|Steam-Name im Chat|
+bChatBubbles|Sprechblasen|
+bTextChatBubbles|Sprechblasen für Text|
+TextChatFilterType|Textfilter|Nummer des Filters.
+VoiceChatFilterType|Sprachfilter|Nummer des Filters.
+bJoinNotifications|Meldung bei Beitritten|
+bReverseTribeLogOrder|Stammesprotokoll umkehren|Neueste Einträge an anderer Stelle.
+bReceiveDiscordNotifications|Discord-Meldungen|
+bReceiveDiscordFriendRequests|Discord-Freundschaftsanfragen|
+ClientNetQuality|Netzwerkqualität|3 ist hoch. Tiefer hilft bei schwacher Leitung.
+DynamicDownloadSpeed|Download-Tempo für Mods|?Begrenzung beim Nachladen.
+bHideServerInfo|Serverinfo verbergen|Praktisch für Streams.
+ShowPlayerServers|Spielerserver zeigen|Filter in der Serverliste.
+LastServerSearchType|Letzte Suche: Typ|Merker der Serverliste.
+LastServerSearchProtected|Letzte Suche: mit Passwort|Merker der Serverliste.
+LastServerSearchHideFull|Letzte Suche: volle ausblenden|Merker der Serverliste.
+LastServerSort|Letzte Sortierung|Merker der Serverliste.
+LastServerSortAsc|Aufsteigend sortieren|Merker der Serverliste.
+LastPVESearchType|Letzte Suche: PvE|Merker der Serverliste.
+LastDLCTypeSearchType|Letzte Suche: Karte|Merker der Serverliste.
+LastDLCTypeSearchString|Letzte Suche: Kartenname|Merker der Serverliste.
+LastPlatformSpecificServerSearch|Letzte Suche: Plattform|Merker der Serverliste.
+LastAutoFavorite|Server automatisch merken|?Fügt besuchte Server zu den Favoriten.`},
+{id:'srvtempo',g:'Eigener Server',nav:'Tempo und Ausbeute',t:'Server: Tempo, Zeit und Ausbeute',p:SRV+'',k:`
+DifficultyOffset|Schwierigkeit|Bestimmt vor allem, welches Level wilde Dinos erreichen.
+XPMultiplier|Erfahrung|Faktor für Spieler, Stämme und Dinos.
+TamingSpeedMultiplier|Zähmtempo|Höher heisst schneller gezähmt.
+HarvestAmountMultiplier|Ausbeute|Höher heisst mehr Rohstoffe pro Schlag.
+HarvestHealthMultiplier|Haltbarkeit von Rohstoffen|Höher heisst: Bäume und Steine halten länger und geben mehr her.
+ResourcesRespawnPeriodMultiplier|Nachwachsen|Kleiner heisst schneller. 0.1 lässt Rohstoffe zehnmal schneller zurückkommen.
+SupplyCrateLootQualityMultiplier|Qualität der Vorratskisten|Höher heisst bessere Beute.
+ItemStackSizeMultiplier|Stapelgrösse|Faktor für alle Standardstapel.
+CraftingSkillBonusMultiplier|Bonus durch Handwerksgeschick|
+DayCycleSpeedScale|Tempo von Tag und Nacht|Höher heisst kürzere Tage insgesamt.
+DayTimeSpeedScale|Tempo am Tag|Höher heisst kürzerer Tag.
+NightTimeSpeedScale|Tempo in der Nacht|Höher heisst kürzere Nacht.
+OverrideStartTime|Eigene Startzeit verwenden|
+StartTimeHour|Startzeit|Stunde von 0 bis 24.
+StartTimeOverride|Startzeit überschreiben|?Zweiter Schalter für die Startzeit.
+OutpostSigilRewardMultiplier|Belohnung der Aussenposten|?Faktor für Siegel.
+OverrideSecondsUntilBuriedTreasureAutoReveals|Schatz deckt sich selbst auf|?Sekunden. 1209600 sind 14 Tage.
+ElementalIslandShutdownFrequencyMultiplier|Element-Insel: Häufigkeit der Abschaltung|?
+ElementalIslandShutdownDurationMultiplier|Element-Insel: Dauer der Abschaltung|?`},
+{id:'srvkampf',nav:'Kampf und Überleben',t:'Server: Kampf und Überleben',p:SRV+' Achtung bei «Erlittener Schaden»: Höher heisst dort mehr Schaden, nicht mehr Schutz.',k:`
+DinoDamageMultiplier|Schaden durch Dinos|
+PlayerDamageMultiplier|Schaden durch Spieler|
+StructureDamageMultiplier|Schaden durch Bauten|Zum Beispiel Stacheln und Geschütze.
+PlayerResistanceMultiplier|Erlittener Schaden: Spieler|Höher heisst, Spieler stecken mehr Schaden ein.
+DinoResistanceMultiplier|Erlittener Schaden: Dinos|Höher heisst, Dinos stecken mehr Schaden ein.
+StructureResistanceMultiplier|Erlittener Schaden: Bauten|2 verdoppelt laut Wiki den Schaden an Bauten. Für stabilere Bauten brauchst du Werte unter 1, zum Beispiel 0.5.
+PlayerCharacterWaterDrainMultiplier|Durst der Spieler|
+PlayerCharacterFoodDrainMultiplier|Hunger der Spieler|
+PlayerCharacterStaminaDrainMultiplier|Ausdauerverbrauch der Spieler|
+PlayerCharacterHealthRecoveryMultiplier|Heilung der Spieler|
+DinoCharacterFoodDrainMultiplier|Hunger der Dinos|
+DinoCharacterStaminaDrainMultiplier|Ausdauerverbrauch der Dinos|
+DinoCharacterHealthRecoveryMultiplier|Heilung der Dinos|
+OxygenSwimSpeedStatMultiplier|Schwimmtempo durch Sauerstoff|Wie stark das Sauerstoff-Level das Tempo erhöht.
+PreventDiseases|Krankheiten aus|
+NonPermanentDiseases|Krankheiten enden beim Tod|Nach dem Respawn bist du gesund.
+bAllowSpeedLeveling|Lauftempo leveln|
+bAllowFlyerSpeedLeveling|Flugtempo leveln|
+ServerHardcore|Hardcore|Der Tod kostet dich deinen Charakter.
+ImplantSuicideCD|Wartezeit für das Implantat|Sekunden bis zur nächsten Nutzung. 28800 sind 8 Stunden.`},
+{id:'srvdinos',nav:'Dinos',t:'Server: Dinos',p:SRV+' Die Menge wilder Dinos stellst du unter «Ohne Bildwirkung» ein.',k:`
+MaxTamedDinos|Höchstzahl gezähmter Dinos|Gilt für den ganzen Server.
+MaxTamedDinos_SoftTameLimit|Weiche Grenze|Ab dieser Zahl beginnt die Löschfrist.
+MaxTamedDinos_SoftTameLimit_CountdownForDeletionDuration|Löschfrist|Sekunden. 604800 sind 7 Tage.
+ForceAllowCaveFlyers|Flugdinos in Höhlen|
+AllowFlyerCarryPvE|Flugdinos dürfen wilde Dinos tragen|Betrifft PvE.
+AllowRaidDinoFeeding|Titanosaurus füttern|Damit bleibt er dauerhaft gezähmt.
+RaidDinoCharacterFoodDrainMultiplier|Hunger der Raid-Dinos|Zum Beispiel Titanosaurus.
+AllowAnyoneBabyImprintCuddle|Alle dürfen Babys pflegen|Nicht nur, wer das Baby geprägt hat.
+DisableImprintDinoBuff|Prägungsbonus aus|Kein Zusatzschaden und kein Zusatzschutz für den Präger.
+ForceGachaUnhappyInCaves|Gachas in Höhlen unglücklich|
+ForceResetWildDinos|Wilde Dinos zurücksetzen|?Ersetzt beim Start alle wilden Dinos.
+DisableDinoDecayPvE|Zerfall gezähmter Dinos aus|Betrifft PvE.
+PvPDinoDecay|Zerfall im PvP|
+PvEDinoDecayPeriodMultiplier|Zerfallsdauer im PvE|Höher heisst später.
+CryoHospitalHoursToRegenHP|Kryo-Klinik: Heilung|?Stunden bis zur vollen Gesundheit.
+CryoHospitalHoursToRegenFood|Kryo-Klinik: Sättigung|?Stunden bis zur vollen Sättigung.
+CryoHospitalHoursToDrainTorpor|Kryo-Klinik: Betäubung|?Stunden, bis die Betäubung abgebaut ist.
+CryoHospitalMatingCooldownReduction|Kryo-Klinik: Paarungspause|?Faktor, um den die Pause schneller abläuft.`},
+{id:'srvbau',nav:'Bauen und Bunker',t:'Server: Bauen und Bunker',p:SRV+'',k:`
+TheMaxStructuresInRange|Bauteile pro Gebiet|Obergrenze in einem festen Umkreis.
+PerPlatformMaxStructuresMultiplier|Bauteile auf Plattformen|Faktor für Sättel und Flosse.
+PlatformSaddleBuildAreaBoundsMultiplier|Baufläche auf Plattformen|Höher heisst, du kannst weiter hinausbauen.
+OverrideStructurePlatformPrevention|Geschütze auf Plattformen|Erlaubt auch sonst gesperrte Bauteile.
+AlwaysAllowStructurePickup|Bauteile immer aufnehmen|Ohne Zeitlimit.
+StructurePickupTimeAfterPlacement|Zeitfenster zum Aufnehmen|Sekunden nach dem Setzen.
+StructurePickupHoldDuration|Haltedauer zum Aufnehmen|Sekunden. 0 nimmt sofort auf.
+StructurePreventResourceRadiusMultiplier|Sperrradius für Rohstoffe|Kleiner heisst, Rohstoffe wachsen näher an Bauten nach.
+DisableStructureDecayPvE|Zerfall von Bauten aus|Betrifft PvE.
+PvEStructureDecayPeriodMultiplier|Zerfallsdauer von Bauten|Höher heisst später.
+AllowCaveBuildingPvE|Bauen in Höhlen|Betrifft PvE.
+EnableExtraStructurePreventionVolumes|Bauverbot in Rohstoffgebieten|Betrifft The Island.
+NeedsPowerToActivateAquaticCompartments|Unterwasserräume brauchen Strom|?
+BloodforgeReinforceSpeedMultiplier|Blutschmiede: Tempo|?Kleiner heisst langsamer oder schneller, im Spiel prüfen.
+BloodforgeReinforceResourceCostMultiplier|Blutschmiede: Kosten|?Faktor für Rohstoffe.
+BloodforgeReinforceExtraDurability|Blutschmiede: Zusatzhaltbarkeit|?0.3 sind 30 % mehr.
+LimitBunkersPerTribe|Bunker pro Stamm begrenzen|
+LimitBunkersPerTribeNum|Höchstzahl der Bunker|
+MinDistanceBetweenBunkers|Mindestabstand der Bunker|?In Spieleinheiten. 3000 sind 30 Meter.
+EnemyAccessBunkerHPThreshold|Gegnerzugang zum Bunker|?Ab welchem Anteil der Lebenspunkte Gegner hineinkommen.
+BunkerUnderHPThresholdDmgMultiplier|Schaden unter der Schwelle|?Faktor für Schaden am beschädigten Bunker.
+AllowRidingDinosInsideBunkers|Reiten im Bunker|
+AllowDinoAIInsideBunkers|Aktive Dinos im Bunker|?`},
+{id:'srvregeln',nav:'Regeln und Zugang',t:'Server: Regeln, Zugang und Mods',p:SRV+' Passwörter bleiben in dieser Datei auf deinem PC.',k:`
+SessionName|Name der Sitzung|
+MaxPlayers|Höchstzahl der Spieler|
+ServerPassword|Passwort zum Beitreten|
+ServerAdminPassword|Admin-Passwort|
+ServerPVE|PvE-Modus|Aus heisst PvP.
+ServerCrosshair|Fadenkreuz erlauben|
+ServerForceNoHUD|HUD verbieten|
+AllowThirdPersonPlayer|Verfolgeransicht erlauben|
+ShowMapPlayerLocation|Eigene Position auf der Karte|
+AllowHitMarkers|Trefferanzeige erlauben|
+ShowFloatingDamageText|Schadenszahlen|
+ProximityChat|Chat nur in der Nähe|
+GlobalVoiceChat|Sprachchat für alle|
+EnablePvPGamma|Gamma-Befehl im PvP|
+DisablePvEGamma|Gamma-Befehl im PvE sperren|
+AdminLogging|Admin-Befehle im Chat zeigen|
+AllowHideDamageSourceFromLogs|Schadensquelle verbergen|Aus zeigt sie im Stammesprotokoll.
+AlwaysNotifyPlayerLeft|Meldung bei Austritten|Laut Wiki nur im alten ARK wirksam.
+DontAlwaysNotifyPlayerJoined|Keine Meldung bei Beitritten|
+KickIdlePlayersPeriod|Untätige Spieler entfernen|Sekunden. Wirkt nur mit dem Startbefehl -EnableIdlePlayerKick.
+PreventOfflinePvP|Schutz für Offline-Stämme|Besitz ist unverwundbar, wenn alle offline sind.
+PreventOfflinePvPInterval|Verzögerung des Schutzes|Sekunden.
+PreventTribeAlliances|Allianzen verbieten|
+TribeNameChangeCooldown|Wartezeit für neuen Stammesnamen|Minuten.
+NoTributeDownloads|Alle Transfers sperren|
+PreventDownloadSurvivors|Transfer von Figuren sperren|
+PreventDownloadDinos|Transfer von Dinos sperren|
+PreventDownloadItems|Transfer von Gegenständen sperren|
+OnlyAllowSpecifiedEngrams|Nur festgelegte Engramme|
+RandomSupplyCratePoints|Vorratskisten an Zufallsorten|Kann auf Ragnarok Artefakte unerreichbar machen.
+ListenServerTetherDistanceMultiplier|Leinenlänge für Mitspieler|Wie weit sich Gäste vom Host entfernen dürfen.
+ActiveEvent|Aktives Event|None heisst keines.
+ActiveMods|Aktive Mods|Mod-Nummern mit Komma getrennt.
+ActiveMapMod|Karten-Mod|Nummer der Mod-Karte.
+RCONPort|RCON-Port|Für Fernsteuerung.
+RCONServerGameLogBuffer|RCON-Protokoll|Länge des Protokolls.`}
+];
+/* Merker, die das Spiel selbst schreibt: anzeigen, aber nicht änderbar */
+const LOCK=/^(LastHostedMapPlayed|PlayedMaps|LastMapPlayed|ConsumedAdvertKeys|LastConfirmed.*|LastUserConfirmed.*|LastRecommended.*|LastGPU.*|LastCPU.*|LastSessionCategoryJoined|LastJoinedSessionPerCategory|LastBrowsedDLCVersion|bHas.*|bViewed.*|bShowed.*|Photomode.*|agreedToTerms|Version|VersionMetaTag|MaxAscensionLevel|CinematicForNoteShouldReset|DynamicModLastSeen|bHostSessionHasBeenOpened)$/i;
+/* FPS-Einbusse der übrigen Werte: 0 %, ausser hier steht etwas anderes */
+const RC={ResolutionSizeX:'steigt mit der Pixelzahl',ResolutionSizeY:'steigt mit der Pixelzahl',ScreenPercentage:'steigt mit der Pixelzahl','sg.ResolutionQuality':'steigt mit der Pixelzahl',DesiredScreenWidth:'nur im Fenstermodus',DesiredScreenHeight:'nur im Fenstermodus',PreferredFullscreenMode:'ca. 0 bis 3 % (geschätzt)',bOCIOIsEnabled:'bis 1 % (geschätzt)',FSRQualityMode:'wie bei DLSS, je nach Stufe 0 bis 33 %',GraphicsQuality:'0 %, nur ein Merker',bDisableShadows:'«Nein» kostet mindestens 13 % (Schatten auf Epic gegenüber Low)',HFSQuality:'nicht gemessen',PreventDetailGraphics:'nicht gemessen',ActiveLingeringWorldTiles:'0 %, solange der Speicher reicht',bDontReduceGameResolutionInInventory:'nur bei offenem Inventar',bDisablePaintings:'nicht gemessen',HideEnemyStructureCosmeticsMode:'nicht gemessen',bFloatingNames:'«Ja» kostet laut T&T etwas, ohne Zahl',TheMaxStructuresInRange:'steigt mit der Zahl der Bauten',PerPlatformMaxStructuresMultiplier:'steigt mit der Zahl der Bauten',MaxTamedDinos:'steigt mit der Zahl der Dinos',MaxTamedDinos_SoftTameLimit:'steigt mit der Zahl der Dinos'};
+/* ---------- Messdaten und Einstellungen ---------- */
+/* Die FPS in dieser Datei sind nur Rechengrundlage, angezeigt werden ausschliesslich Prozente */
+const N='https://pcoptimizedsettings.com/wp-content/uploads/2026/11/',O='https://pcoptimizedsettings.com/wp-content/uploads/2025/01/';
+const n=(f,fps)=>[N+f+'-scaled.jpg',fps],o=(f,fps)=>[O+f+'.jpg',fps];
+const NEW='Test mit UE 5.8 in 4K, DLSS Balanced',OLD='Älterer Test vor UE 5.8, RTX 4090 in 1440p';
+const L4={low:0,med:1,high:2,epic:3},N4={epic:'Epic',high:'High',med:'Medium',low:'Low'};
+const lv=(key,d)=>['epic','high','med','low'].map(i=>({id:i,l:N4[i],d:d[i],set:{[key]:String(L4[i])}}));
+const old=(epic,high,med,low)=>({epic,high,med,low});
+const A='https://www.logicalincrements.com/assets/img/articles/ark/gamesettings/';
+const ali=f=>[A+f+'.jpeg'],ph=(u,fx,p)=>[{u,fx,p}];
+const ASE='Spielbild aus dem alten ARK (Evolved)',SIM='Echtes Spielbild, der Effekt ist darauf nachgestellt';
+const LEG='Der Schalter stammt aus dem alten ARK und fehlt im ASA-Menü. Ob er noch wirkt, ist nicht belegt.';
+/* Herkunft der Prozentangaben */
+const KIND={asa:['Gemessen','in ARK Ascended'],ase:['Gemessen im alten ARK','PC Gamer, GTX 1070 in 1440p Epic. In Ascended kann der Wert abweichen'],src:['Laut Test nicht spürbar','PC Optimized Settings'],calc:['Errechnet','aus anderen Messwerten'],est:['Geschätzt','ohne Messung']};
+/* Ausgewertete Videos: Kürzel -> Kanal, Video, Stand */
+const VID={P:['PC Optimized Settings','ojMKvaCdKRo','Nov. 2026'],C:['ChrisTheCarnivore','tR0Co4DNR1o','Dez. 2026'],I:['7iger','y6J1suTfc5Y','Dez. 2026'],F:['Frodo the Dodo','G3q14Bgcxw8','Herbst 2026'],K:['T&T','l1eJfqjs1A8','Anfang 2026'],M:['MLMariss','5Ntxn2faXt8','UE 5.5'],G:['Teachers Game Too','Wo6LLaZIqiA','2024'],T:['TroubleChute','TTd3D-PeuA0','2023'],B:['Ark Tested','484CtsbGkcc','2023'],A:['Ark Tested','Khbz0U8v-ZY','altes ARK']};
+/* System der Person, bestimmt einige Empfehlungen */
+const hw={gpu:'',vram:'',res:'2560x1440'};
+const nv=()=>['n5','n4','n2'].includes(hw.gpu),fgOk=()=>hw.gpu==='n5'||hw.gpu==='n4',ownG=()=>FILES.G.own;
+const res=()=>hw.res.split('x').map(Number);
+/* Seite mit Vergleich. opts: [id, Name, Beschreibung, INI-Werte, Bild, Einbusse in %, 1 = Zwischenwert geschätzt], aufwendigste Stufe zuerst */
+function sp(id,nav,t,p,look,opts,x){return{id,nav,t,p,look,g:x.g,note:[x.note,x.leg?LEG:''].filter(Boolean).join(' '),vl:x.vl,
+  s:{id:x.id||id,rec:x.rec,mx:x.mx,mn:x.mn,k:x.k,why:x.why,v:x.v,src:x.src||'',need:x.need,opts:opts.map(q=>({id:q[0],l:q[1],d:q[2],set:q[3],pc:q[5],ca:q[6]}))},
+  sc:x.sc||[{n:x.n||'Spielbild',src:x.img,ers:x.ers,i:Object.fromEntries(opts.filter(q=>q[4]).map(q=>[q[0],q[4]]))}]}}
+const yn=(k,on,off,a,b,da,db,pc)=>[['on','An',da,{[k]:on},a,pc],['off','Aus',db,{[k]:off},b,0]];
+const inter=(a,b,c)=>({bEnableFluidInteraction:'True',FoliageInteractionDistance:a,FoliageInteractionDistanceLimit:b,FoliageInteractionQuantityLimit:c});
+const dl4=m=>({DLSSQualityMode:m,SuperResolutionSystem:'3'});
+const cl=(on,mode,max,min)=>({'r.VolumetricCloud':on,'r.VolumetricRenderTarget.Mode':mode,'r.VolumetricCloud.ViewRaySampleMaxCount':max,'r.VolumetricCloud.SampleMinCount':min});
+const E8=N+'Epic_middle-8-scaled.jpg',E22=N+'Epic_middle-22-scaled.jpg',E17=N+'Epic_middle-17-scaled.jpg';
+const PRESET=(k,d)=>['3','2','1','0'].map((v,i)=>[v,['Epic','High','Medium','Low'][i],d[i],{[k]:v},o(['Epic-13','High-24','Medium-17','Low-24'][i]),0]);
+const PRS='Ersatzbild: ganzes Grafik-Preset im Vergleich. Diese Gruppe ist nur ein kleiner Teil davon.',PRC='Errechnet: Die einzeln gemessenen Einstellungen erklären zusammen bereits den ganzen Abstand zwischen den Presets Epic und Low. Für diese Gruppe bleibt praktisch nichts übrig.';
+const PAGES=[
+{id:'start',nav:'Start',t:'Grafik für ARK: Survival Ascended einstellen',start:1},
+{id:'wolken',g:'Gemessen mit Spielbildern',nav:'Wolken',t:'Volumetrische Wolken',at:1053,p:'Die 3D-Wolken am Himmel. Sie sind mit Abstand die teuerste Einstellung im Spiel. Statt nur an oder aus kannst du sie hier auch stark verbilligen.',
+ look:'Links und rechts den Himmel vergleichen. Am Boden ändert sich vor allem die Lichtstimmung.',
+ note:'Der Befehl r.VolumetricCloud selbst kennt nur an und aus, ein Wert wie 0.2 wirkt dort nicht. Die Zwischenstufen senken stattdessen die Abtastschritte und die Auflösung, mit der die Wolken berechnet werden. Die Befehle greifen meist nur über die Konsole, du kannst sie auf der letzten Seite kopieren.',
+ s:{id:'cloud',k:'asa',rec:'off',aut:'off',mx:'on',why:'Aus bringt mehr als jede andere Einstellung. Magst du bewölkten Himmel, nimm Stark reduziert (0.2): Es bleiben Wolken, aber der grösste Teil der Kosten fällt weg.',
+  v:[['P',1053,'Aus'],['C',94,'Aus, vor allem auf Ragnarok und The Island'],['I',735,'An, weil sich sonst die Stimmung ändert. Aus bringt aber deutlich mehr FPS'],['M',645,'Aus'],['T',116,'Aus']],
+  src:'Der Wert für «Voll» stammt aus der Ansage im Video mit UE 5.8, im älteren Test waren es 29 %. Die Zwischenstufen sind errechnet, unter der Annahme, dass die Kosten mit der Zahl der Abtastschritte sinken. Ausgangspunkt sind laut Spielern 384 Schritte und Modus 1.',
+  opts:[{id:'on',l:'Voll (1.0)',rel:.6,d:'Echte 3D-Wolken in Originalqualität.',set:cl(null,null,null,null)},{id:'half',l:'Reduziert (0.5)',rel:1/(1+.5*.4/.6),ca:1,d:'Halb so viele Abtastschritte. Wolken wirken etwas körniger.',set:cl(null,null,'192','16')},{id:'low',l:'Stark reduziert (0.2)',rel:1/(1+.2*.4/.6),ca:1,d:'Berechnung in Viertel- statt halber Auflösung. Wolken sind weicher und können leicht flimmern.',set:cl(null,'0','300','24')},{id:'off',l:'Aus (0)',rel:1,d:'Klarer Himmel mit dünnen Schleierwolken. Weniger Dunst über den Bäumen.',set:{...cl('0',null,null,null),ConsoleAccess:'True'}}]},
+ sc:[{n:'Abend am See',src:OLD,i:{on:o('On',58),off:o('Off-1',82)}}]},
+{id:'dlss',nav:'Upscaling',t:'Upscaling: DLSS oder FSR',at:null,p:'Wie fein das Bild intern berechnet wird, bevor DLSS oder FSR es auf deine Monitorauflösung hochrechnet. Das bestimmt die Schärfe stärker als jede andere Einstellung.',
+ note:'Nach dem Start kurz im Menü prüfen: In einem Test sprang Quality von selbst auf Performance zurück.',
+ look:'Dünne Blattränder und Zweige. Je tiefer die Stufe, desto mehr muss das Upscaling erraten.',
+ sc:[{n:'Dschungel, stark vergrössert',src:SIM+'. Gezeigt wird die interne Auflösung vor dem Hochrechnen, das fertige Bild ist schärfer',sim:1,i:Object.fromEntries([['aa',1],['q',2/3],['b',.58],['p',.5]].map(([k,f])=>[k,ph(N+'Epic_middle-13-scaled.jpg','res',f)]))}],
+ facts:()=>{const[w,h]=res();return'Interne Auflösung bei '+w+' × '+h+': '+[['DLAA',1],['Quality',2/3],['Balanced',.58],['Performance',.5]].map(([n,k])=>n+' '+Math.round(w*k)+' × '+Math.round(h*k)).join(', ')+'.'},
+ s:{id:'dlss',k:'asa',need:nv,rec:()=>hw.res==='1920x1080'?'q':'b',mx:'q',mn:'p',why:'Balanced ist der beste Kompromiss ab 1440p. In 1080p ist die interne Auflösung sonst zu klein, dort besser Quality.',v:[['F',241,'Starke Karte: Quality, schwache: Performance. Nie das Unreal-Verfahren'],['M',307,'Balanced'],['T',415,'Quality'],['K',98,'DLAA mit Frame Generation']],src:'Gemessen mit RTX 4090 in 4K Epic. In tieferen Auflösungen fällt der Abstand kleiner aus. DLAA ist aus der Angabe «30 bis 50 % Gewinn durch Upscaling» abgeleitet, nicht gemessen.',
+  opts:[{id:'aa',l:'DLAA',rel:.667,d:'Volle Auflösung, nur Kantenglättung. Schärfstes Bild.',set:dl4('2')},{id:'q',l:'Quality',rel:.79,d:'67 % je Achse. Feine Blätter und ferne Objekte bleiben ruhig.',set:dl4('4')},{id:'b',l:'Balanced',rel:.929,d:'58 % je Achse. Leicht weicher, guter Kompromiss.',set:dl4('5')},{id:'p',l:'Performance',rel:1,d:'50 % je Achse. Sichtbar unruhiger in der Ferne.',set:dl4('6')}]}},
+{id:'cinematic',nav:'Cinematic Lighting',t:'Cinematic Lighting Mode',at:null,p:'Zusätzliche Lichtstrahlen und schnelleres Nachführen des Lichts. Gedacht für Filmaufnahmen, nicht zum Spielen.',
+ look:'Das Gras im Schatten und die hellen Flecken am Boden. Der Unterschied ist sehr klein.',
+ note:'Lohnt sich nicht: grosser Verlust, kaum sichtbarer Gewinn. Der Autor nennt im Text sogar 25 bis 30 %.',
+ s:{id:'cin',k:'asa',why:'Kaum sichtbar, aber fast ein Viertel weniger FPS.',v:[['P',null,'Aus']],rec:'off',src:'Durchschnitt aus dem älteren Test. Die Tiefstwerte sinken um 24 %.',opts:[{id:'on',l:'An',rel:53.4/69,d:'Etwas mehr Licht in den Schatten.',set:{bCinematicLightingMode:'True'}},{id:'off',l:'Aus',rel:1,d:'Normales Epic-Licht.',set:{bCinematicLightingMode:'False'}}]},
+ sc:[{n:'Unter Bäumen',src:OLD,i:{on:o('Cine-On'),off:o('Cine-Off')}}]},
+{id:'nebel',nav:'Effekte und Nebel',t:'Effects Quality',at:815,p:'Vor allem die Dichte und Qualität der Nebelbänke, dazu die Tiefenstruktur des Bodens.',
+ look:'Szene 1: der Nebel über dem Tal. Von High auf Medium wird die Sicht deutlich klarer.',
+ note:'Mehr Stufe heisst hier nicht nur schöner, sondern auch dichterer Nebel. Für Übersicht und Kampf ist Medium angenehmer.',
+ s:{id:'fx',k:'asa',why:'Medium nimmt den dichten Nebel weg und spart gegenüber Epic rund 7 Prozentpunkte. Low spart am meisten, wirkt aber fleckig.',v:[['P',815,'High'],['F',408,'Medium'],['I',620,'Low, weil Medium auch die Wolken verteuert'],['M',440,'Low'],['T',320,'Medium']],rec:'med',aut:'high',mx:'epic',mn:'low',old:old(67.7,70.1,71.7,76.7),opts:lv('sg.EffectsQuality',{epic:'Dichtester Nebel, am stärksten beleuchtet.',high:'Fast so dicht wie Epic.',med:'Deutlich weniger Nebel in der Ferne, saubere Qualität.',low:'Kaum Nebel, dafür bläuliche Flecken in fernen Bäumen und flacher Boden.'})},
+ sc:[{n:'Nebel im Tal',src:NEW,i:{epic:n('Epic_middle-18',24),high:n('High_middle-14',26),med:n('Medium_middle-12',27),low:n('Low_middle-18',34)}},{n:'Hügel bei Tag',src:NEW,i:{epic:n('Epic_middle-17',32),high:n('High_middle-13',33),med:n('Medium_middle-11',34),low:n('Low_middle-17',37)}},{n:'Bodenstruktur',src:NEW,x:1,i:{epic:n('Epic_middle-19',43),low:n('Low_middle-19',47)}}]},
+{id:'advanced',nav:'Advanced Graphics',t:'Advanced Graphics',at:706,p:'Steuert, wie oft Schatten erneuert werden, dazu Sonnenstrahlen und Schatten auf fernen Pflanzen.',
+ look:'Szene 1: der Waldrand hinten. Auf High liegt dort heller Dunst, auf Epic und Medium bleibt er dunkel und tief.',
+ note:'High ist die ungünstigste Wahl: kaum schneller als Epic und am nebligsten.',
+ s:{id:'adv',k:'asa',why:'Medium sieht im Standbild fast wie Epic aus und ist schneller als High.',v:[['P',706,'Medium'],['F',357,'Unter Epic senken'],['M',384,'Low'],['T',282,'Medium']],rec:'med',aut:'med',mx:'epic',mn:'low',old:old(69.1,71.3,73.1,73.5),opts:lv('AdvancedGraphicsQuality',{epic:'Klare Sonnenstrahlen, alle Schatten laufen flüssig mit.',high:'Weniger ferne Pflanzenschatten, dafür sichtbar mehr Dunst.',med:'Sieht im Standbild fast wie Epic aus. Nur ferne Schatten werden seltener erneuert.',low:'Schatten werden nur etwa alle 10 Bilder erneuert und flackern sichtbar.'})},
+ sc:[{n:'Waldrand am Strand',src:NEW,i:{epic:n('Epic_middle-14',33),high:n('High_middle-10',33),med:n('Medium_middle-8',35),low:n('Low_middle-14',40)}},{n:'Sonnenstrahlen',src:NEW,i:{epic:n('Epic_middle-15',32),high:n('High_middle-11',33),med:n('Medium_middle-9',33),low:n('Low_middle-15',41)}},{n:'Dschungelboden',src:NEW,i:{epic:n('Epic_middle-13',35),high:n('High_middle-9',36),med:n('Medium_middle-7',38),low:n('Low_middle-13',43)}}]},
+{id:'pflanzenbewegung',nav:'Pflanzenbewegung',t:'Foliage & Fluid Interaction',at:933,p:'Gras, Büsche und Wasser reagieren, wenn du oder Dinos hindurchlaufen. Auf einem Standbild siehst du davon nichts, nur in Bewegung.',
+ look:'Der Kreis zeigt, wie weit um dich herum sich Pflanzen biegen. Die Bewegung selbst siehst du im Video.',
+ sc:[{n:'Dichtes Gras',src:'Echtes Spielbild mit eingezeichneter Reichweite, ungefähr',sim:1,i:Object.fromEntries([['xl',1150],['l',760],['m',470],['s',210],['off',0]].map(([k,r])=>[k,r?ph(N+'Epic_middle-3-scaled.jpg','range',r):n('Epic_middle-3')]))}],
+ note:'Aus heisst: Pflanzen bleiben starr, wenn du durchläufst. Der frühere Fehler mit schwebenden Steinen ist laut Video mit UE 5.8 behoben.',
+ facts:'Verlust bei den Tiefstwerten, also bei Rucklern: Klein 8 %, Mittel 5 %, Gross 21 %, Sehr gross 20 %.',
+ s:{id:'inter',k:'asa',why:'Fast alle Videos schalten es aus. Willst du sich bewegende Pflanzen behalten, nimm Klein.',v:[['P',933,'Aus'],['F',441,'Aus'],['I',642,'Aus, grösster FPS-Killer bei Pflanzen'],['T',388,'Aus'],['G',575,'An, Regler höchstens auf 2'],['K',151,'An, wegen der Stimmung']],rec:'off',aut:'off',mx:'l',mn:'off',src:'Älterer Test, RTX 4090 in 1440p Epic. Der kleine Radius wurde nicht einzeln gemessen, hier steht der nächsthöhere Wert 0.5/1/1. Mit UE 5.8 nennt der Autor 10 bis 15 % Gewinn durch «Aus», das passt zur Stufe Mittel.',
+  opts:[{id:'xl',l:'Sehr gross',rel:55.7/69,d:'Regler 4 / 4 / 4. Auch entfernte Dinos bewegen Pflanzen.',set:inter('4.000000','4.000000','4.000000')},{id:'l',l:'Gross',rel:57.2/69,d:'Regler 2 / 2 / 2.',set:inter('2.000000','2.000000','2.000000')},{id:'m',l:'Mittel',rel:61.9/69,d:'Regler 1 / 1 / 1. Alles in deiner Nähe reagiert.',set:inter('1.000000','1.000000','1.000000')},{id:'s',l:'Klein',rel:63.3/69,d:'Regler 0.3 / 0.86 / 1.02 aus dem Video. Nur Pflanzen direkt um dich herum.',set:inter('0.300000','0.860000','1.020000')},{id:'off',l:'Aus',rel:1,d:'Pflanzen und Wasser reagieren nicht mehr.',set:{bEnableFluidInteraction:'False'}}]}},
+{id:'sichtweite',nav:'Sichtweite',t:'View Distance',at:null,p:'Ab welcher Entfernung Steine, Gras und Bodendetails auftauchen. In deiner direkten Umgebung ändert sich nichts.',
+ look:'Das gegenüberliegende Ufer und der rechte Bildrand: Auf Epic liegen dort mehr Pflanzen und Steine.',
+ note:'Wichtig sind hier die Ruckler: Auf Epic fallen die Tiefstwerte viel stärker als der Durchschnitt.',
+ facts:'Verlust bei den Tiefstwerten, also bei Rucklern: Epic 26 %, High 4 %, Medium 6 %, Low 0 %.',
+ s:{id:'vd',k:'asa',why:'High sieht fast gleich aus wie Epic, ruckelt aber viel weniger.',v:[['P',null,'Epic'],['F',360,'Epic, vor allem für PvP'],['M',397,'High, sonst ploppen Steine auf'],['T',290,'Low']],rec:'high',aut:'epic',mx:'epic',mn:'low',src:'Durchschnitt aus dem älteren Test.',opts:lv('sg.ViewDistanceQuality',{epic:'Meiste Details in der Ferne, aber spürbar mehr Ruckler.',high:'Kaum sichtbarer Unterschied zu Epic, läuft deutlich gleichmässiger.',med:'Ferne Ufer und Hänge wirken kahler.',low:'Details tauchen erst spät auf.'}).map((x,i)=>({...x,rel:[68.2,71.7,72.4,76.3][i]/76.3}))},
+ sc:[{n:'Lagune',src:OLD,i:{epic:o('VD-Epic-scaled'),high:o('VD-High-scaled'),med:o('VD-Medium-scaled'),low:o('VD-Low-scaled')}}]},
+{id:'schatten',nav:'Schatten',t:'General Shadows',at:595,p:'Auflösung und Weichheit der Schatten. Epic und High nutzen das moderne Schattenverfahren, Medium und Low das alte.',
+ look:'Szene 1: der Schatten auf dem Fels, dazu der Wald hinten links. Auf Low fehlen dort die fernen Schatten und der Wald wird heller.',
+ note:'Medium lohnt sich nicht. Es war in allen drei Szenen langsamer als High und im zweiten Test gleich schnell, sieht aber schlechter aus.',
+ s:{id:'sh',k:'asa',why:'High spart rund 9 Prozentpunkte und sieht in der Nähe gleich aus.',v:[['P',595,'High'],['F',395,'Stark senken, für PvP ganz aus'],['M',424,'High'],['T',315,'High'],['G',352,'High'],['C',135,'Für PvP ganz aus']],rec:'high',aut:'high',mx:'epic',mn:'low',old:old(69.9,70.3,70.3,73),opts:lv('sg.ShadowQuality',{epic:'Auch ferne Schatten sind scharf.',high:'Nah gleich gut, nur ferne Umrisse sind etwas gröber.',med:'Altes Verfahren: Schatten auf Felsen sind deutlich verschwommen.',low:'Verschwommen, und viele ferne Schatten fehlen ganz.'})},
+ sc:[{n:'Farnschatten auf Fels',src:NEW,i:{epic:n('Epic_middle-10',49),high:n('High_middle-6',54),med:n('Medium_middle-4',52),low:n('Low_middle-10',57)}},{n:'Felsen am Hang',src:NEW,i:{epic:n('Epic_middle-11',45),high:n('High_middle-7',49),med:n('Medium_middle-5',48),low:n('Low_middle-11',51)}},{n:'Strand von oben',src:NEW,i:{epic:n('Epic_middle-12',45),high:n('High_middle-8',50),med:n('Medium_middle-6',49),low:n('Low_middle-12',52)}}]},
+{id:'licht',nav:'Global Illumination',t:'Global Illumination',at:245,p:'Indirektes Licht: Sonne, die von Boden, Wasser und Blättern zurückgeworfen wird. Prägt die Stimmung im ganzen Bild.',
+ look:'Szene 1: das warme Licht oben im Unterholz. Auf Medium und Low verschwindet es, das Grün wirkt leblos.',
+ note:'Medium und Low nutzen Lumen Lite. Das spart nur wenig und kostet am meisten Bildqualität. Hier lohnt sich Sparen nicht.',
+ s:{id:'gi',k:'asa',why:'Hier entsteht der Look des Spiels. Epic kostet kaum mehr als High und beleuchtet Blätter von beiden Seiten.',v:[['P',245,'Epic'],['F',400,'High'],['M',431,'High, bei störendem Aufleuchten SSGI'],['T',318,'High oder Epic'],['C',127,'Für dunkle Höhlen im PvP aus']],rec:'epic',aut:'epic',mx:'epic',mn:'low',old:old(59.4,64.8,66.7,67.2),src:'«Nur Bildschirm» und «Aus» stammen aus dem älteren Test und sind auf die Epic-Stufe umgerechnet.',opts:[{id:'cine',l:'Cinematic',d:'Noch mehr Lichtstrahlen, im Bild kaum besser als Epic.',set:{'sg.GlobalIlluminationQuality':'4','r.DynamicGlobalIlluminationMethod':null}},
+   ...lv('sg.GlobalIlluminationQuality',{epic:'Licht dringt ins Laub, Blätter sind von beiden Seiten beleuchtet.',high:'Ähnlich, aber die Rückseiten der Blätter bleiben dunkel.',med:'Lumen Lite: Farbiges Streulicht fehlt.',low:'Wie Medium, noch etwas flacher.'}).map(q=>({...q,set:{...q.set,'r.DynamicGlobalIlluminationMethod':null}})),
+   {id:'off',l:'Aus',rel:1.019,d:'Gar kein indirektes Licht. Alles wirkt blass und flach.',set:{'sg.GlobalIlluminationQuality':'0','r.DynamicGlobalIlluminationMethod':'0'}}].toSpliced(3,0,{id:'ss',l:'Nur Bildschirm (SSGI)',rel:.99,d:'Streulicht nur von Dingen, die gerade im Bild sind. Sehr kräftige Farben, beim Drehen wechselt das Licht.',set:{'sg.GlobalIlluminationQuality':'3','r.DynamicGlobalIlluminationMethod':'2'}})},
+ sc:[{n:'Unterholz im Morgenlicht',src:NEW,i:{cine:n('Cin_middle',32),epic:n('E_middle',40),high:n('H_middle',41),med:n('M_middle',43),low:n('L_middle',42)}},{n:'Dichtes Gras',src:NEW,i:{cine:n('Cine_middle-2',26),epic:n('Epic_middle-3',36),high:n('High_middle-3',37),med:n('Medium_middle-2',39),low:n('Low_middle-3',40)}},{n:'Fackel bei Nacht',src:NEW,i:{epic:n('Epic_middle-8',39),high:n('High_middle-4',38),low:n('Low_middle-8',40)}},{n:'Anderes Verfahren',src:OLD,x:1,i:{epic:o('1-1',61),ss:o('2-2'),off:o('0-2',66)}}]},
+{id:'pflanzen',nav:'Foliage Quality',t:'Foliage Quality',at:896,p:'Wie dicht Gras, Farne und Kieselsteine stehen und wie früh sie sichtbar werden.',
+ look:'Szene 2: die Steine im Sand. Auf Medium und Low ist der Boden deutlich leerer.',
+ note:'Vor UE 5.8 war das eine der teuersten Einstellungen. Im neuen Test ist der Abstand klein.',
+ s:{id:'fol',k:'asa',why:'Seit UE 5.8 ist der Abstand klein. High behält fast die volle Dichte.',v:[['P',896,'Medium'],['F',409,'Epic'],['I',634,'Medium, kostet kaum etwas'],['M',447,'High, zusammen mit Sichtweite High'],['T',326,'Medium']],rec:'high',aut:'med',mx:'epic',mn:'low',old:old(69,71.7,78.7,82.7),opts:lv('sg.FoliageQuality',{epic:'Volle Dichte.',high:'Kaum von Epic zu unterscheiden.',med:'Weniger Steine und Gras, Pflanzen ploppen etwas früher auf.',low:'Kahler Boden, störendes Aufploppen direkt vor dir.'})},
+ sc:[{n:'Lichtung',src:NEW,i:{epic:n('Epic_middle-22',38),high:n('High_middle-16',37),med:n('Medium_middle-14',39),low:n('Low_middle-22',40)}},{n:'Steinstrand',src:NEW,i:{epic:n('Epic_middle-21',37),high:n('High_middle-15',38),med:n('Medium_middle-13',39),low:n('Low_middle-21',40)}}]},
+{id:'nanite',nav:'Objektdetails',t:'Nanite-Detailgrad',at:1086,p:'Wie fein die Geometrie von Felsen, Bäumen und Bauten aufgelöst wird.',
+ look:'Kanten der Felsen und Palmen im Hintergrund. Im Standbild ist fast nichts zu sehen.',
+ s:{id:'nan',k:'asa',why:'Stufe 2 spart ein paar Prozent ohne sichtbaren Verlust.',v:[['P',1086,'2']],rec:'2',aut:'2',mx:'1',mn:'4',src:'Stufe 1 und 4 aus dem älteren Test. Stufe 2 ist laut Video knapp 5 % schneller als Stufe 1.',opts:[{id:'1',l:'Voll (1)',rel:59/63,d:'Standard des Spiels.',set:{'r.Nanite.MaxPixelsPerEdge':null}},{id:'2',l:'Leicht reduziert (2)',rel:59*1.045/63,d:'Sehr subtiler Verlust, Empfehlung aus dem Video.',set:{'r.Nanite.MaxPixelsPerEdge':'2'}},{id:'4',l:'Reduziert (4)',rel:1,d:'Ferne Objekte wirken etwas kantiger.',set:{'r.Nanite.MaxPixelsPerEdge':'4'}}]},
+ sc:[{n:'See mit Felsen',src:OLD,i:{'1':o('1',59),'4':o('4',63)}}]},
+{id:'wasserspiegel',nav:'Wasserspiegelung',t:'Lumen-Spiegelungen',at:null,p:'Spiegelt die echte Umgebung im Wasser, auch was gerade nicht im Bild ist. Wirkt fast nur in Wassernähe.',
+ look:'Das Wasser links: Ohne Lumen wirkt es unruhig und gelblich, mit Lumen glatt und tiefer.',
+ s:{id:'lr',k:'asa',why:'Der Verlust ist klein und tritt nur am Wasser auf. Lass es an.',rec:'on',mn:'off',src:'Der Autor nennt 3 bis 4 % in Wassernähe. Hier steht die Mitte, gerundet.',opts:[{id:'on',l:'An',rel:.965,d:'Ruhiges Wasser mit sauberer Spiegelung.',set:{'r.Lumen.Reflections.Allow':null}},{id:'off',l:'Aus',rel:1,d:'Einfachere Spiegelung mit mehr Rauschen.',set:{'r.Lumen.Reflections.Allow':'0'}}]},
+ sc:[{n:'See am Abend',src:OLD,i:{on:o('On-1'),off:o('Off-2')}}]},
+{id:'dunst',nav:'Volumetrischer Nebel',t:'Volumetrischer Nebel',at:null,p:'Der beleuchtete Dunst zwischen Bäumen, in dem Sonnenstrahlen sichtbar werden.',
+ look:'Der Hintergrund: Ohne Dunst siehst du den Dino klar, die Szene verliert aber Tiefe.',
+ s:{id:'vf',k:'asa',why:'Kostet nur etwa 3 % und gibt dem Wald Tiefe. Für PvP lieber aus.',v:[['C',60,'Nebel für PvP ganz aus'],['M',717,'Aus'],['T',164,'Aus, ausser im Schneebiom']],rec:'on',aut:'on',mn:'off',src:'Eine Szene aus dem älteren Test.',opts:[{id:'on',l:'An',rel:70/72,d:'Tiefe und Sonnenstrahlen im Wald.',set:{'r.VolumetricFog':null,'r.Fog':null}},{id:'off',l:'Aus',rel:1,d:'Klare Sicht, Gegner sind leichter zu erkennen. Wirkt flacher.',set:{'r.VolumetricFog':'0','r.Fog':null}}]},
+ sc:[{n:'Waldlichtung',src:OLD,i:{on:o('On-2',70),off:o('Off-3',72)}}]},
+{id:'lumen',nav:'Licht-Feinschliff',t:'Lichtpunkte im Bild',at:993,p:'Verdoppelt die Dichte der Messpunkte für indirektes Licht. Holt den grössten Teil des Cinematic-Looks zu einem Bruchteil der Kosten.',
+ look:'Farne und Baumstämme im Schatten. Mit mehr Punkten dringt das Licht tiefer ins Dickicht.',
+ note:'Wirkt nur, wenn Global Illumination auf High oder höher steht.',
+ s:{id:'df',k:'asa',why:'Holt für rund 3 bis 6 % den grössten Teil des Cinematic-Lichts.',v:[['P',993,'An']],rec:'on',aut:'on',mn:'off',src:'Aus einer einzigen Szene. Der Sprecher nennt 5 bis 6 %.',opts:[{id:'on',l:'Mehr Lichtpunkte',rel:35/36,d:'DownsampleFactor 8. Näher am Cinematic-Licht.',set:{'r.Lumen.ScreenProbeGather.DownsampleFactor':'8'}},{id:'off',l:'Standard',rel:1,d:'Normale Dichte der Epic-Stufe.',set:{'r.Lumen.ScreenProbeGather.DownsampleFactor':null}}]},
+ sc:[{n:'Schattiges Dickicht',src:NEW,i:{on:n('Epic_middle-23',35),off:n('Epic_middle-24',36)}}]},
+{id:'texturen',nav:'Texturen',t:'Textures',at:null,p:'Schärfe der Oberflächen. Kostet keine FPS, solange der Grafikspeicher reicht. Reicht er nicht, ruckelt es oder Texturen laden sichtbar nach.',
+ look:'Die Felsen und der Sand: auf Low verwaschen.',
+ sc:[{n:'Strand bei Regen',src:ASE,ase:1,i:{epic:ali('TexturesEpic'),low:ali('TexturesLow')}}],
+ vis:()=>`<div style="display:grid;gap:14px;padding:20px;margin-top:14px;background:var(--pan);border-radius:6px"><p><b>Grafikspeicher in 1440p je Preset</b>${hw.vram?`, verglichen mit deinen ${h(hw.vram)} GB`:''}</p>${[['Epic',12,'11 bis 12 GB'],['Medium',9.5,'9,5 GB'],['Low',8.4,'8,4 GB']].map(v=>`<div><div style="display:flex;justify-content:space-between"><span>${v[0]}</span><b${hw.vram&&v[1]>hw.vram?' style="color:var(--hot)"':''}>${v[2]}${hw.vram&&v[1]>hw.vram?', zu viel':''}</b></div><div style="height:20px;background:#0b1511;border-radius:4px;margin-top:4px"><i style="display:block;height:100%;width:${v[1]/16*100}%;background:${hw.vram&&v[1]>hw.vram?'var(--hot)':'var(--sand)'};border-radius:4px"></i></div></div>`).join('')}</div>`,
+ note:'Laden Texturen sichtbar nach oder ruckelt es, stell eine Stufe tiefer.',
+ s:{id:'tex',k:'calc',why:'Richtet sich nach deinem Grafikspeicher: ab 16 GB Epic, 12 GB High, 8 GB Medium.',v:[['F',380,'High, kaum Unterschied zu Epic'],['M',406,'Low, Epic lohne sich nicht'],['T',300,'High oder Epic']],rec:()=>({8:'med',12:'high'})[hw.vram]||'epic',aut:'epic',mn:'high',src:'0 % gilt, solange der Speicher reicht: Die einzeln gemessenen Einstellungen erklären schon den ganzen Abstand zwischen den Presets. Im alten ARK massen PC Gamer rund 11 % und Logical Increments 2 bis 3 % Unterschied zwischen Epic und Low.',flat:1,opts:lv('sg.TextureQuality',{epic:'Schärfste Oberflächen.',high:'Aus Spieldistanz kaum schlechter.',med:'Sichtbar weicher, gedacht für 8-GB-Karten.',low:'Matschig.'}).map(q=>({...q,pc:0}))}},
+{id:'reflexionen',nav:'Reflexionen',t:'Reflections',at:788,p:'Spiegelungen, praktisch nur auf Wasser sichtbar.',look:'Die Wasseroberfläche und der Stein rechts.',
+ note:'Alle Stufen laufen gleich schnell. Nimm die beste.',
+ s:{id:'ref',k:'asa',why:'Alle Stufen sind gleich schnell, also die schönste.',v:[['P',788,'Epic'],['F',390,'Eine Stufe tiefer']],rec:'epic',aut:'epic',flat:1,src:'Die Unterschiede liegen innerhalb der Messschwankung, deshalb steht überall 0 %.',opts:lv('sg.ReflectionQuality',{epic:'Sauberste Spiegelungen.',high:'Fast identisch.',med:'Noch gut.',low:'Lumen-Spiegelungen sind aus, das Wasser wirkt stumpfer.'})},
+ sc:[{n:'Bucht',src:NEW,i:{epic:n('Epic_middle-16',34),high:n('High_middle-12',34),med:n('Medium_middle-10',33),low:n('Low_middle-16',34)}}]},
+{id:'post',nav:'Post Processing',t:'Post Processing',at:878,p:'Filter über dem fertigen Bild: Unschärfe, Bloom, Glanz.',look:'Szene 1: Büsche und Felsen an der Küste. Auf Epic sind sie weichgezeichnet.',
+ note:'Kostet praktisch nichts, ist also reine Geschmackssache. Low macht Pflanzen schärfer, nahm im älteren Test aber die feinen Kontaktschatten weg.',
+ s:{id:'pp',k:'asa',why:'Kostet praktisch nichts. Medium ist ein guter Mittelweg zwischen weich und klar.',v:[['P',878,'Low, macht Pflanzen klarer'],['F',394,'Eine Stufe tiefer'],['M',414,'Low'],['I',596,'Epic, für schöne Bilder']],rec:'med',aut:'low',mx:'epic',mn:'low',flat:1,src:'Epic war je nach Test 1 bis 3 % langsamer als Low, ohne klare Reihenfolge dazwischen. Das ist Messschwankung.',opts:lv('sg.PostProcessQuality',{epic:'Weichster Look, ferne Pflanzen leicht unscharf.',high:'Etwas weniger Bloom.',med:'Guter Mittelweg.',low:'Klarste Pflanzen, schlichtere Unschärfefilter.'})},
+ sc:[{n:'Küste',src:NEW,i:{epic:n('Epic_middle-20',32),low:n('Low_middle-20',33)}},{n:'Lagune',src:OLD,i:{epic:o('PP-Epic',61),high:o('PP-High',63),med:o('PP-Medium',58),low:o('PP-Low',62)}}]},
+
+sp('bloom','Bloom','Light Bloom','Leuchtender Schein um helle Flächen, Lampen und Feuer.','Den Rand der Flamme und den hellen Himmel.',yn('bDisableBloom','False','True',ph(E8,'bloom'),[E8],'Lichtquellen strahlen sichtbar aus.','Lichtquellen haben eine klare Kante.',3),{g:'Licht und Farbe',k:'ase',rec:'on',mn:'off',img:SIM,n:'Fackel bei Nacht',src:'In Ascended zählt PC Optimized Settings Bloom zu den Punkten ohne spürbaren Einfluss.',why:'Reine Geschmackssache mit kleinem Verlust.',v:[['F',424,'An'],['T',380,'An, sieht deutlich besser aus'],['K',175,'Aus'],['G',479,'Aus'],['M',377,'Aus']],vl:['An und Aus im Spiel sehen','B',75]}),
+sp('shaft','Sonnenstrahlen','Light Shafts','Strahlen der tief stehenden Sonne, die durch Bäume fallen.','Die hellen Bahnen vom Himmel bis zum Boden.',yn('bDisableLightShafts','False','True',ph(O+'PP-Epic.jpg','shaft',[1010,70]),[O+'PP-Epic.jpg'],'Sichtbare Strahlen.','Sonne ohne Strahlen, klareres Bild.',3),{k:'ase',rec:'on',mn:'off',img:SIM,n:'Lagune',src:'In Ascended zählt PC Optimized Settings den Punkt zu denen ohne spürbaren Einfluss.',why:'Kleiner Verlust, viel Stimmung. Für PvP lieber aus.',v:[['F',424,'An'],['T',380,'An'],['K',175,'Aus'],['G',479,'Aus']],vl:['An und Aus im Spiel sehen','B',77]}),
+sp('lowl','Dunkle Bereiche','Low-Light Enhancement','Hellt Nächte und Höhlen auf, damit du mehr erkennst.','Den Boden und die Felsen im Dunkeln.',yn('bEnableLowLightEnhancement','True','False',ph(N+'Epic_middle-6-scaled.jpg','flt','brightness(1.9) contrast(.9)'),[N+'Epic_middle-6-scaled.jpg'],'Nacht bleibt lesbar, Schwarz wird eher grau.','Echte Dunkelheit, mehr Stimmung.',0),{k:'src',rec:'off',img:SIM,n:'Steinfeld bei Nacht',why:'Drei Videos halten es für unnötig. Schalte es ein, wenn dir Nächte zu dunkel sind.',v:[['F',431,'Nicht nötig, kostet aber kaum etwas'],['T',386,'Aus'],['G',503,'Aus']],vl:['An und Aus im Spiel sehen','B',108]}),
+sp('cg','Farbkorrektur','Color Grading','Legt den Farblook des Biomes über das fertige Bild.','Sand und Himmel.',yn('bEnableColorGrading','True','False',ali('ColorGradingOn'),ali('ColorGradingOff'),'Etwas kräftigere Farben.','Neutrale Farben.',3),{k:'ase',rec:'off',mx:'on',img:ASE,n:'Felsen am Strand',leg:1,src:'Logical Increments: vernachlässigbar.',why:'Der Unterschied ist mit blossem Auge kaum zu sehen.',vl:['Im alten ARK sehen','A',285]}),
+sp('hdr','HDR','HDR-Ausgabe','Mehr Helligkeitsstufen zwischen Schwarz und Weiss. Braucht einen HDR-Monitor und HDR in Windows.','Die Wolken: Ohne HDR gehen helle Stellen im Weiss unter.',yn('bEnableHDROutput','True','False',[E17],ph(E17,'flt','contrast(1.32) brightness(1.14)'),'Helle und dunkle Stellen behalten Zeichnung.','Normales Bild, sehr helle Stellen laufen zu Weiss.','bis 2').map((q,i)=>(q[3].bUseHDRDisplayOutput=i?'False':'True',q)),{k:'est',rec:'off',img:SIM,n:'Hügel bei Tag',src:'Geschätzt, weil nur die letzte Umrechnung des fertigen Bildes dazukommt.',why:'Nur einschalten, wenn dein Monitor echtes HDR kann. Am besten im Spielmenü, weil dann auch die Kalibrierung startet.'}),
+sp('ssao','Kontaktschatten','SSAO','Feine dunkle Kanten dort, wo Dinge sich berühren.','Die Fugen im Mauerwerk und die Kanten der Felsen.',yn('bUseSSAO','True','False',ali('SSAOOn'),ali('SSAOOff'),'Steine und Kanten wirken plastischer.','Etwas flacher und heller.',11),{k:'ase',rec:'off',mx:'on',img:ASE,n:'Steintor',leg:1,src:'Logical Increments kam unabhängig davon auf 10 bis 12 %.',note:'Mit Global Illumination auf High oder Epic übernimmt Lumen diese Aufgabe.',why:'Teuer für den kleinen Gewinn, und Lumen macht es ohnehin besser.',v:[['A',190,'Für Leistung aus, für Optik an']]}),
+sp('dfao','Weiche Umgebungsschatten','Distance Field AO','Grosse, weiche Abdunklung unter Bäumen und Büschen.','Der Schatten unter den Blättern.',yn('bUseDFAO','True','False',ali('AOOn'),ali('AOOff'),'Unter Bäumen etwas dunkler.','Gleichmässigeres Licht.',4).map((q,i)=>(q[3].bUseDistanceFieldAmbientOcclusion=i?'False':'True',q)),{k:'ase',rec:'off',mx:'on',img:ASE,n:'Blätterteppich',leg:1,src:'Logical Increments: vernachlässigbar.',note:'Lumen auf High oder Epic ersetzt das Verfahren.',why:'Kaum sichtbar.',v:[['A',181,'Aus']]}),
+sp('ao','Schatten im Laub','Abdunklung im Laub','Halbiert die harte Abdunklung zwischen Blättern.','Die dunklen Stellen im Dickicht.',[['off','Standard','Tiefe, fast schwarze Stellen im Laub.',{'r.Lumen.ScreenProbeGather.ShortRangeAO.FoliageOcclusionStrength':null},ph(N+'Epic_middle-scaled.jpg','flt','contrast(1.22) brightness(.86)'),0],['on','Heller (0.5)','Laub wirkt weicher und lebendiger.',{'r.Lumen.ScreenProbeGather.ShortRangeAO.FoliageOcclusionStrength':'0.5'},[N+'Epic_middle-scaled.jpg'],0]],{k:'calc',rec:'on',img:SIM,n:'Dichter Wald',src:'Es ändert sich nur die Stärke der Abdunklung, nicht der Rechenaufwand.',why:'Kostenloser Gewinn an Lebendigkeit.',v:[['P',1033,'0.5']]}),
+sp('rc','Licht zieht nach','Radiance Cache','Speichert Licht zwischen, statt es jedes Mal neu zu rechnen. Beim schnellen Drehen hinkt es dann hinterher.','Den rechten Bildrand direkt nach einer Drehung.',[['on','Sofort (Cache aus)','Licht stimmt sofort, auch nach schnellen Drehungen.',{'r.Lumen.ScreenProbeGather.RadianceCache':'0'},[N+'Epic_middle-1-scaled.jpg'],'bis 3'],['off','Standard (Cache an)','Frisch sichtbare Bereiche sind kurz fleckig und dunkel.',{'r.Lumen.ScreenProbeGather.RadianceCache':null},ph(N+'Epic_middle-1-scaled.jpg','lag'),0]],{k:'est',rec:'on',mn:'off',img:SIM,n:'Farne im Wald',src:'Der Autor nennt keinen Verlust. Die Schätzung lehnt sich an die 3 bis 6 % für mehr Lichtpunkte an.',why:'Behebt das träge Licht, das viele stört.',v:[['P',970,'Cache aus'],['M',785,'Beschreibt genau diesen Fehler']]}),
+sp('wetter','Wetternebel','Wetternebel auf dem eigenen Server','Dichter Nebel als Wetterereignis. Der Schalter gehört zum Server und wirkt nur, wenn du selbst hostest.','Wie weit du über das Tal siehst.',yn('DisableWeatherFog','False','True',[N+'Epic_middle-18-scaled.jpg'],[N+'Low_middle-18-scaled.jpg'],'Nebel kann aufziehen.','Kein Nebelwetter mehr, freie Sicht.','bis 3'),{k:'est',need:ownG,rec:'on',img:NEW,ers:'Ersatzbild: Nebel aus dem Test von Effects Quality',n:'Nebel im Tal',src:'Angelehnt an die gemessenen 3 % für volumetrischen Nebel.',why:'Willst du auf deinem eigenen Server klare Sicht, ist das der einfachste Weg.',v:[['C',60,'Nebel für PvP aus']]}),
+
+sp('af','Bodenschärfe','Anisotrope Filterung','Hält Texturen im flachen Blickwinkel scharf.','Der Sand im mittleren Bereich.',yn('bHighQualityAnisotropicFiltering','True','False',ali('AnisotropicOn'),ali('AnisotropicOff'),'Boden bleibt weit nach hinten scharf.','Boden wird in der Ferne weicher.',5),{g:'Welt und Details',k:'ase',rec:'on',mn:'off',img:ASE,n:'Strand mit Parasaurus',leg:1,src:'Logical Increments: vernachlässigbar.',why:'Auf heutigen Karten kostet der Filter kaum etwas und der Boden gewinnt.',vl:['Im alten ARK sehen','A',138]}),
+sp('mat','Materialtiefe','High Quality Materials','Reliefs und Spiegelungen auf Stein, Erde und Metall.','Die Tiefe zwischen den Steinen.',yn('HighQualityMaterials','True','False',[N+'Epic_middle-19-scaled.jpg'],[N+'Low_middle-19-scaled.jpg'],'Oberflächen wirken plastisch.','Flachere Oberflächen.',4),{k:'ase',rec:'on',mn:'off',img:NEW,ers:'Ersatzbild: Bodenrelief aus dem Test von Effects Quality',n:'Steiniger Boden',leg:1,why:'Kleiner Verlust, sichtbar auf Metall und Stein.',vl:['An und Aus im alten ARK sehen','A',217]}),
+sp('skin','Haut und Oberflächen','High Quality Surfaces','Licht dringt leicht in Haut ein und macht sie weicher.','Den Rücken der Figur.',yn('HighQualitySurfaces','True','False',[E8],ph(E8,'skin'),'Weiche, natürliche Haut.','Haut wirkt härter und stumpfer.',4),{k:'ase',rec:'on',mn:'off',img:SIM,n:'Fackel bei Nacht',leg:1,why:'Fällt vor allem in der Verfolgeransicht und bei Dinos auf.',vl:['An und Aus im alten ARK sehen','A',222]}),
+sp('shad','Materialqualität','Shading Quality','Wie genau Glanz und Oberflächen berechnet werden.','Felsen und Sand.',PRESET('sg.ShadingQuality',['Volle Glanzlichter.','Etwas weniger Glanz.','Kaum Glanz.','Matte Oberflächen.']),{k:'calc',rec:'3',img:OLD,ers:PRS,n:'Lagune',src:PRC,why:'Kostet praktisch nichts, also oben lassen.'}),
+sp('land','Landschaft','Landscape Quality','Feinheit des Geländes.','Ferne Hügel und das Ufer.',PRESET('sg.LandscapeQuality',['Feine Konturen.','Kaum schlechter.','Etwas gröber.','Grobes Gelände.']),{k:'calc',rec:'3',img:OLD,ers:PRS,n:'Lagune',src:PRC,why:'Kostet praktisch nichts, also oben lassen.'}),
+sp('dens','Bodenbewuchs Dichte','Ground Clutter Density','Menge von Gras, Ästen und Kieseln am Boden.','Äste und Steine im Sand.',[['1','Voll (1.0)','Dichter Bewuchs.',15],['0.75','Drei Viertel (0.75)','Kaum sichtbarer Unterschied.',11,1],['0.5','Halb (0.5)','Boden scheint durch.',7,1],['0','Keiner (0)','Kahler Boden, Gegenstände sind leichter zu finden.',0]].map(q=>[q[0],q[1],q[2],{GroundClutterDensity:(+q[0]).toFixed(6)},{1:ali('GroundClutterHighest'),0:ali('GroundClutterLowest')}[q[0]],q[3],q[4]]),{k:'ase',rec:'0.75',mx:'1',mn:'0',img:ASE,n:'Strand am Abend',leg:1,src:'Logical Increments kam auf rund 15 %. Ark Tested nennt dagegen 0 %. In Ascended bestimmt vor allem Foliage Quality den Bewuchs.',why:'0.75 sieht fast gleich aus wie voll.',v:[['A',106,'Nach Geschmack, laut Video 0 % Leistung']]}),
+sp('rad','Bodenbewuchs Reichweite','Ground Clutter Radius','Bis zu welcher Entfernung Kleinteile am Boden gezeichnet werden.','Den Sand in der Bildmitte und dahinter.',[['10000','Weit (10000)','Kleinteile bis weit nach hinten.',12],['5000','Mittel (5000)','Endet im Mittelgrund.',6,1],['0','Minimum (0)','Nur ganz nah.',0]].map(q=>[q[0],q[1],q[2],{GroundClutterRadius:q[0]},{10000:ali('GroundClutterDistanceHighest'),0:ali('GroundClutterDistanceLowest')}[q[0]],q[3],q[4]]),{k:'ase',rec:'5000',mx:'10000',mn:'0',img:ASE,n:'Strand bei Tag',leg:1,src:'Logical Increments kam auf 5 bis 7 %, Ark Tested nennt 0 %.',why:'Der Mittelwert reicht, weil du Kleinteile in der Ferne kaum erkennst.',v:[['A',106,'Nach Geschmack, laut Video 0 % Leistung']]}),
+sp('dfs','Ferne Schatten','Distance Field Shadowing','Schatten von weit entfernten Bäumen und Bauten.','Den Schatten der Felsen im Hintergrund.',yn('bDistanceFieldShadowing','True','False',ali('DistanceFieldShadowingOn'),ali('DistanceFieldShadowingOff'),'Auch ferne Objekte werfen Schatten.','Ferne Objekte stehen teils ohne Schatten da.',15),{k:'ase',rec:'off',mx:'on',img:ASE,n:'Felsen am Strand',leg:1,src:'Logical Increments kam unabhängig davon auf 12 bis 15 %.',note:'In Ascended übernimmt General Shadows auf High und Epic die fernen Schatten.',why:'Kaum sichtbar, aber im alten ARK einer der teuersten Schalter.',v:[['A',202,'Für Leistung aus, für Optik an']]}),
+sp('hlod','Ferne Objekte bündeln','HLOD','Zeichnet ferne Bäume und Bauten als ein gemeinsames, einfaches Objekt.','Das ferne Ufer.',[['off','Einzeln (HLOD aus)','Jedes ferne Objekt wird einzeln gezeichnet.',{bDisableHLOD:'True'},o('VD-Epic-scaled'),'bis 3'],['on','Gebündelt (HLOD an)','Der Prozessor wird entlastet, ferne Objekte sind gröber.',{bDisableHLOD:'False'},o('VD-Low-scaled'),0]],{k:'est',rec:'on',img:OLD,ers:'Ersatzbild: ferne Details aus dem Test der Sichtweite',n:'Lagune',src:'PC Optimized Settings schreibt nur, HLOD verbessere die Leistung leicht, vor allem auf älteren Prozessoren.',why:'Anlassen. Der Menüpunkt heisst «Disable HLOD», dort gehört also kein Häkchen hin.',v:[['T',396,'Nicht deaktivieren'],['G',616,'Nicht deaktivieren']]}),
+sp('hql','Ferne Modelle','High Quality LODs','Bessere Modelle für die am weitesten entfernten Objekte.','Bäume und Felsen am anderen Ufer.',yn('bHighQualityLODs','True','False',o('VD-Epic-scaled'),o('VD-Medium-scaled'),'Ferne Kronen behalten Struktur.','Ferne Kronen sind gröber.',10),{k:'ase',rec:'off',mx:'on',img:OLD,ers:'Ersatzbild: ferne Details aus dem Test der Sichtweite',n:'Lagune',leg:1,src:'Logical Increments nennt den Unterschied vernachlässigbar.',why:'In der Ferne kaum zu erkennen.',v:[['A',267,'Für Leistung aus, für Optik an']]}),
+sp('lod','Modelldetails','LOD-Skalierung','Ab welcher Entfernung Modelle vereinfacht werden.','Die Pflanzen und das Skelett.',[['1','Voll (1.0)','Modelle bleiben lange detailliert.',5,1],['0.75','Mittel (0.75)','Etwas früher vereinfacht.',2,1],['0.5','Niedrig (0.5)','Früh sichtbar vereinfacht.',0]].map(q=>[q[0],q[1],q[2],{LODScalar:(+q[0]).toFixed(6)},{1:ali('MeshLevelDetailHighest'),'0.5':ali('MeshLevelDetailLowest')}[q[0]],q[3],q[4]]),{k:'ase',rec:'1',mn:'0.5',img:ASE,n:'Triceratops im Gebüsch',leg:1,src:'PC Gamer mass über den ganzen Reglerweg rund 9 %, hier ist nur die obere Hälfte gezeigt. Logical Increments nennt 25 bis 30 %, Ark Tested 0 %. Die Quellen widersprechen sich deutlich.',why:'Oben lassen, frühes Umschalten fällt stark auf.',v:[['A',121,'Nach Geschmack, laut Video 0 % Leistung']]}),
+sp('str','Ferne Welt laden','Extra Level Streaming Distance','Lädt sehr weit entfernte Gebiete früher.','Bauten und Bäume am anderen Ufer.',yn('bExtraLevelStreamingDistance','True','False',ali('ExtraLevelStreamingDistanceOn'),ali('ExtraLevelStreamingDistanceOff'),'Ferne Gebiete sind früher da, braucht mehr Speicher.','Ferne Gebiete erscheinen später.',2),{k:'ase',rec:'off',mx:'on',img:ASE,n:'See mit Obelisk',leg:1,src:'Logical Increments: vernachlässigbar, ausser bei wenig Arbeitsspeicher.',why:'Bei viel Arbeitsspeicher kannst du es einschalten.',v:[['A',282,'An bei genug Speicher']]}),
+sp('sky','Himmelsqualität','Sky Quality','Menge und Feinheit der einfachen Himmelswolken.','Die Wolken über dem Meer.',[['1','Voll (1.0)','Viele Wolken.',6],['0.5','Halb (0.5)','Weniger Wolken.',3,1],['0','Minimum (0)','Fast leerer Himmel.',0]].map(q=>[q[0],q[1],q[2],{TrueSkyQuality:(+q[0]).toFixed(6)},{1:ali('SkyQualityHighest'),0:ali('SkyQualityLowest')}[q[0]],q[3],q[4]]),{k:'ase',rec:'0.5',mx:'1',mn:'0',img:ASE,n:'Insel im Meer',leg:1,src:'Logical Increments kam auf rund 5 %.',note:'Die grossen 3D-Wolken in Ascended steuerst du auf der Seite Wolken.',why:'Halb ist ein guter Mittelweg.',v:[['A',98,'An']]}),
+sp('aa','Kantenglättung','Anti-Aliasing','Glättet Treppchen an Kanten.','Die Äste im Vordergrund.',['3','2','1','0'].map((v,i)=>[v,['Epic','High','Medium','Low'][i],['Glatte Kanten.','Fast gleich.','Leichte Treppchen.','Deutliche Treppchen.'][i],{'sg.AntiAliasingQuality':v},{3:[A+'AAEpic-cropped.jpg'],0:[A+'AALow-cropped.jpg']}[v],[4,3,1,0][i],i%3?1:0]),{k:'ase',rec:'2',mn:'0',img:ASE,n:'Äste am Strand',src:'Logical Increments kam auf rund 20 %. Mit DLSS oder FSR ist der Verlust 0 %, weil das Upscaling die Glättung übernimmt.',why:'Mit DLSS oder FSR egal, ohne Upscaling lohnt sich High.',v:[['T',285,'So tief wie möglich']]}),
+
+sp('vfx','Partikel','VFX-Qualität','Rauch, Funken, Feuer und Treffer.','Funken und Rauch über der Flamme.',[['on','Voll','Dichte Flammen mit Rauch und Funken.',{bLowQualityVFX:'False'},ph(E8,'fire'),3],['off','Reduziert','Einfachere Flammen.',{bLowQualityVFX:'True'},[E8],0]],{g:'Effekte',k:'ase',rec:'off',mx:'on',img:SIM,n:'Fackel bei Nacht',leg:1,why:'Gerade in Kämpfen mit vielen Effekten spart Reduziert am meisten.',v:[['A',247,'Reduziert']],vl:['An und Aus im alten ARK sehen','A',242]}),
+sp('fpart','Laufstaub','Footstep Particles','Staub und Erde unter den Füssen beim Laufen.','Den Boden in der Bildmitte.',yn('bEnableFootstepParticles','True','False',ph(N+'Low_middle-21-scaled.jpg','dust'),[N+'Low_middle-21-scaled.jpg'],'Staub wirbelt auf.','Kein Staub.',0),{k:'src',rec:'on',img:SIM,n:'Sandstrand',why:'Kostet nichts Messbares.',v:[['G',582,'An, sieht gut aus'],['T',396,'Aus']]}),
+sp('fdec','Fussspuren','Footstep Decals','Abdrücke, die du und Dinos hinterlassen.','Den Weg durch den Sand.',yn('bEnableFootstepDecals','True','False',ph(A+'GroundClutterDistanceLowest.jpeg','prints'),ali('GroundClutterDistanceLowest'),'Spuren bleiben kurz sichtbar. Praktisch zum Verfolgen.','Keine Spuren.',0),{k:'src',rec:'on',img:SIM,n:'Sandstrand',why:'Kostet nichts Messbares und hilft beim Spurenlesen.',v:[['G',602,'Aus'],['T',396,'Aus']]}),
+sp('ins','Insekten','Insekten und Glühwürmchen','Kleine Schwärme in der Umgebung.','Die Leuchtpunkte über dem Gras.',yn('bShowAmbientInsectsVFX','True','False',ph(N+'Epic_middle-7-scaled.jpg','flies'),[N+'Epic_middle-7-scaled.jpg'],'Schwärme und Glühwürmchen.','Ruhige Umgebung.','bis 1'),{k:'est',rec:'on',mn:'off',img:SIM,n:'Wald bei Nacht',src:'Geschätzt wie die übrigen kleinen Partikel.',why:'Belebt die Nacht für fast nichts.'}),
+sp('blood','Blut','Blut-Effekte','Spritzer bei Treffern.','Den Boden in der Bildmitte.',yn('bNoBloodEffects','False','True',ph(N+'Epic_middle-19-scaled.jpg','blood'),[N+'Epic_middle-19-scaled.jpg'],'Spritzer bei Treffern.','Treffer ohne Blut.','bis 1'),{k:'est',rec:'on',img:SIM,n:'Steiniger Boden',leg:1,src:'Geschätzt. Fällt nur im Kampf an.',why:'Reine Geschmackssache.'}),
+sp('torpor','Betäubungsfilter','Torpor-Effekt','Verschwommenes, dunkles Bild, wenn dich etwas betäubt.','Das ganze Bild.',yn('bDisableTorporEffect','False','True',ph(E22,'torpor'),[E22],'Sicht verschwimmt bei Betäubung.','Klare Sicht trotz Betäubung.','bis 1'),{k:'est',rec:'off',mx:'off',img:SIM,n:'Lichtung',leg:1,src:'Geschätzt. Fällt nur an, solange du betäubt bist.',why:'Klare Sicht ist ein Vorteil.'}),
+sp('bub','Luftblasen','Luftblasen unter Wasser','Menge der Blasen beim Tauchen.','Die Blasensäule in der Mitte.',[['1','Normal (1.0)','Viele Blasen.','bis 1'],['0.5','Halb (0.5)','Weniger Blasen, bessere Sicht.','bis 1'],['0','Keine (0)','Freie Sicht beim Tauchen.',0]].map(q=>[q[0],q[1],q[2],{BubbleParticlesMultiplier:(+q[0]).toFixed(6)},ph(N+'Epic_middle-4-scaled.jpg','water',+q[0]),q[3]]),{k:'est',rec:'1',mn:'0',img:SIM,n:'Unter Wasser',src:'Geschätzt. Fällt nur unter Wasser an.',note:'Die Bedeutung ist aus dem Namen abgeleitet.',why:'Nur beim Tauchen relevant.'}),
+
+sp('mb','Bewegungsunschärfe','Motion Blur','Verwischt das Bild beim Drehen.','Das ganze Bild, wie bei einer schnellen Drehung.',yn('bUserMotionBlur','True','False',ph(E17,'blur',26),[E17],'Weicher Filmlook, Gegner sind beim Drehen schwerer zu sehen.','Scharfes Bild in Bewegung.',5),{g:'Kamera und Anzeige',k:'ase',rec:'off',mx:'off',img:SIM,n:'Hügel bei Tag',src:'Logical Increments: vernachlässigbar. In Ascended laut PC Optimized Settings nicht spürbar.',why:'Alle Videos sind sich einig: aus.',v:[['F',415,'Aus'],['K',170,'Aus'],['G',446,'Aus'],['T',364,'Aus, kann bei sehr wenig FPS Ruckeln verstecken']]}),
+sp('grain','Filmkorn','Film Grain','Künstliches Rauschen über dem Bild.','Den Himmel, dort fällt es am stärksten auf.',yn('bFilmGrain','True','False',ph(N+'Epic_middle-16-scaled.jpg','grain'),[N+'Epic_middle-16-scaled.jpg'],'Körniges Bild.','Sauberes Bild.',3),{k:'ase',rec:'off',mx:'off',img:SIM,n:'Bucht',leg:1,src:'Logical Increments: vernachlässigbar.',why:'Macht das Bild unruhig und bringt nichts.',v:[['A',170,'Aus']]}),
+sp('fov','Sichtfeld','Field of View','Wie viel du links und rechts siehst.','Die Bildränder: Ein weites Sichtfeld zeigt mehr, dafür wird alles kleiner.',[['1.25','Weit (1.25)','Mehr Übersicht, Objekte wirken kleiner.',1,'bis 5'],['1.1','Etwas weiter (1.1)','Guter Mittelweg.',1.14,'bis 2'],['1','Normal (1.0)','Standard des Spiels.',1.25,0]].map(q=>[q[0],q[1],q[2],{FOVMultiplier:(+q[0]).toFixed(6)},ph(O+'Epic-13.jpg','zoom',q[3]),q[4]]),{k:'est',rec:'1',mx:'1',img:SIM,n:'Lagune',src:'Geschätzt. Zwei Videos sagen, ein kleineres Sichtfeld bringe etwas FPS, nennen aber keine Zahl.',why:'Bei 1.0 bleiben. Breite Monitore zeigen von sich aus schon mehr.',v:[['T',441,'Nach Geschmack, weiter kostet Prozessorleistung'],['K',192,'Kleiner bringt ein paar FPS']]}),
+sp('shake','Kamerawackeln','Camera Shake','Wackeln bei Treffern, Explosionen und grossen Dinos.','Mehrfachbild: So weit springt die Kamera.',[['1','Voll (1.0)','Starkes Wackeln.',1],['0.65','Mittel (0.65)','Standard in vielen Dateien.',.65],['0','Aus (0)','Ruhiges Bild, besser zum Zielen.',0]].map(q=>[q[0],q[1],q[2],{CameraShakeScale:(+q[0]).toFixed(6)},q[3]?ph(E22,'ghost',[[0,0,0],[26,-16,.02],[-24,14,-.022],[12,22,.012]].map(v=>v.map(z=>z*q[3]))):ph(E22,'ghost',[[0,0,0]]),0]),{k:'calc',rec:'0',mx:'0',img:SIM,n:'Lichtung',src:'Verschiebt nur die Kamera, es wird nichts zusätzlich gezeichnet.',why:'Beide Videos dazu empfehlen aus.',v:[['M',178,'Aus'],['T',455,'Auf 0']]}),
+sp('bob','Kopfwippen','View Bob','Auf und Ab der Kamera beim Laufen.','Mehrfachbild: So weit wippt die Kamera.',yn('bCameraViewBob','True','False',ph(E22,'ghost',[[0,0,0],[-9,-15,-.004],[9,-15,.004]]),ph(E22,'ghost',[[0,0,0]]),'Laufen fühlt sich körperlicher an.','Ruhiges Bild, hilft gegen Übelkeit.',0),{k:'calc',rec:'off',mx:'off',img:SIM,n:'Lichtung',src:'Verschiebt nur die Kamera, es wird nichts zusätzlich gezeichnet.',why:'Beide Videos dazu empfehlen aus.',v:[['M',178,'Aus'],['T',455,'Aus']]}),
+sp('gui','3D-Anzeigen','GUI 3D Widget Quality','Schärfe der Tafeln, die in der Spielwelt schweben, zum Beispiel an Kisten.','Den Text auf der Tafel.',[['1','Voll (1.0)','Gestochen scharfer Text.','bis 2'],['0.5','Halb (0.5)','Leicht unscharf.','bis 1'],['0.25','Niedrig (0.25)','Kleiner Text ist schwer lesbar.',0]].map(q=>[q[0],q[1],q[2],{GUI3DWidgetQuality:(+q[0]).toFixed(6)},ph(N+'Epic_middle-21-scaled.jpg','panel',+q[0]),q[3]]),{k:'est',rec:'0.5',mx:'1',mn:'0.25',img:SIM,n:'Tafel am Strand',src:'Geschätzt. Fällt nur an, wenn Tafeln im Bild sind.',why:'0.5 ist gut lesbar.',v:[['G',623,'0.5 reicht']]}),
+{id:'framegen',nav:'Frame Generation, Limit',t:'Frame Generation, FPS-Limit und Vollbild',at:null,p:'Frame Generation setzt berechnete Zwischenbilder ein. Die Anzeige wird flüssiger, das Spiel reagiert aber nicht schneller.',
+ l:[{id:'fg',l:'Frame Generation (DLSS)',d:'Sinnvoll, wenn das Spiel auch ohne Zwischenbilder schon flüssig läuft. ×2 braucht eine RTX 40 oder 50, ×3 und ×4 eine RTX 50. Mit anderen Karten schaltest du FSR Frame Generation im Spielmenü ein. Die Werte für ×3 und ×4 sind abgeleitet und nicht getestet.',need:fgOk,rec:()=>fgOk()?'2':null,opts:[{id:'0',l:'Aus',set:{FrameGenerationMethod:'0',FrameGenerationMultiplier:'1',FrameMultiplier:'1'}},...['2','3','4'].map(x=>({id:x,l:'×'+x,set:{FrameGenerationMethod:'2',FrameGenerationMultiplier:x,FrameMultiplier:x}}))]},
+  {id:'lim',l:'FPS-Limit',d:'Am besten 3 bis 5 unter der Bildwiederholrate deines Monitors, dann bleiben G-Sync und FreeSync aktiv. 0 bedeutet kein Limit.',rec:null,num:'FrameRateLimit'},
+  {id:'full',l:'Vollbildmodus',d:'Drei Videos (Frodo the Dodo, MLMariss, TroubleChute) empfehlen exklusives Vollbild für die beste Bildrate. Randlos wechselt schneller auf den Desktop.',rec:'0',opts:[['0','Exklusiv'],['1','Randlos'],['2','Fenster']].map(q=>({id:q[0],l:q[1],set:{FullscreenMode:q[0]}}))}]},
+
+{id:'unsichtbar',nav:'Ohne Bildwirkung',t:'Optimiert, ohne dass du etwas siehst',at:null,p:'Diese Punkte ändern das Bild nicht. Die oberen sind schon auf dem effizientesten Wert vorgewählt. Die letzten vier haben Nebenwirkungen und bleiben unverändert, bis du etwas wählst.',
+ l:[tg('vsync','V-Sync aus','Weniger Verzögerung. G-Sync und das FPS-Limit verhindern Bildrisse besser.',null,{bUseVSync:'False',VSyncModeType:'0'},{bUseVSync:'True',VSyncModeType:'1'},'on','Ja','Nein'),
+  tg('dyn','Dynamische Auflösung aus','Verhindert schwankende Schärfe. DLSS übernimmt diese Aufgabe.','bUseDynamicResolution','False','True','on','Ja','Nein'),
+  tg('lqs','Sparsame Zwischenstufen beim Laden','Braucht weniger Speicher.','bUseLowQualityLevelStreaming','True','False','on','Ja','Nein'),
+  tg('menu','Menü-Animationen aus','Inventar und Menüs öffnen ohne Übergang.','bDisableMenuTransitions','True','False','on','Ja','Nein'),
+  {id:'pool',l:'Textur-Speicher fest reservieren',d:'Hilft gegen nachladende Texturen. Ein Steam-Guide nennt 8000 bis 10000 MB für Karten mit 16 GB. Bei weniger Speicher entscheidet besser das Spiel.',rec:()=>+hw.vram>=16?'8000':'no',opts:[...['8000','10000'].map(x=>({id:x,l:x+' MB',set:{'r.Streaming.PoolSize':x,'r.Streaming.UseFixedPoolSize':'1','r.Streaming.FramesForFullUpdate':'1'}})),{id:'no',l:'Spiel entscheidet',set:{'r.Streaming.PoolSize':null,'r.Streaming.UseFixedPoolSize':null,'r.Streaming.FramesForFullUpdate':null}}]},
+  tg('sdm','Ferne Figuren einfacher bewegen','Weniger Animationsschritte für weit entfernte Figuren, entlastet den Prozessor. In der Ferne kann es ruckig wirken.','bUseSimpleDistanceMovement','True','False','off','Ja','Nein'),
+  tg('cos','Kosmetik-Mods nicht nachladen','Auf Servern werden keine Skins anderer Spieler heruntergeladen. Kann Ruckler vermeiden, dafür siehst du deren Kosmetik nicht.','DisableCosmeticsDynamicDownloading','True','False','off','Ja','Nein'),
+  {id:'save',l:'Seltener automatisch speichern',d:'Betrifft nur selbst gehostete Spiele. Halbiert die Speicher-Ruckler, bei einem Absturz verlierst du aber bis zu 30 Minuten.',need:ownG,rec:null,opts:[{id:'30',l:'30 Min.',set:{AutoSavePeriodMinutes:'30'}},{id:'15',l:'15 Min.',set:{AutoSavePeriodMinutes:'15'}}]},
+  {id:'dino',l:'Menge wilder Dinos',d:'Betrifft nur selbst gehostete Spiele. Weniger Dinos entlasten den Prozessor, ändern aber das Spielgeschehen.',need:ownG,rec:null,opts:[{id:'1',l:'Normal (1.0)',set:{DinoCountMultiplier:'1'}},{id:'0.8',l:'Weniger (0.8)',set:{DinoCountMultiplier:'0.8'}},{id:'0.5',l:'Halb (0.5)',set:{DinoCountMultiplier:'0.5'}}]}]},
+...REST,
+{id:'intern',g:'Rest',nav:'Interne Merker',t:'Interne Merker des Spiels',p:'Diese Werte schreibt das Spiel selbst, zum Beispiel zuletzt gespielte Karten oder gesehene Filme. Sie haben keine Einstellung dahinter. Damit nichts kaputtgeht, siehst du sie hier nur. FPS-Einbusse: 0 %.',k:''},
+{id:'fertig',nav:'Dateien holen',t:'Dateien herunterladen und ablegen',end:1}
+];
+/* FPS-Angabe für die Schalter-Seiten */
+const COST={fg:'0 %, ×2 bringt 77 % mehr angezeigte Bilder',lim:'0 %, begrenzt nur nach oben',full:'Fenster und Randlos ca. 0 bis 3 % (geschätzt)',vsync:'«Nein» begrenzt auf die Bildwiederholrate',dyn:'0 %',lqs:'«Nein» kostet 3 % (gemessen im alten ARK)',menu:'0 %',pool:'0 %, solange der Speicher reicht',sdm:'0 % (im alten ARK kein messbarer Unterschied)',cos:'0 %, kann Ruckler vermeiden',save:'0 %, weniger Speicher-Ruckler',dino:'nicht gemessen, hängt vom Prozessor ab'};
+
+function tg(id,l,d,k,on,off,rec,a='An',b='Aus'){return{id,l,d,rec,opts:[{id:'on',l:a,set:k?{[k]:on}:on},{id:'off',l:b,set:k?{[k]:off}:off}]}}
+/* Alte Sperren aus früheren Guides: überstimmen das Menü und werden immer entfernt */
+const BLOCK=['r.MaterialQualityLevel','r.Shadow.CSM.MaxCascades','r.ContactShadows','r.AntiAliasingMethod','r.Water.SingleLayer.Reflection','r.Water.SingleLayer.Reflection.Denoising','r.VolumetricCloud.DisableCompute','r.VolumetricCloud.Support'];
+
+const SET={};PAGES.forEach(p=>{if(p.s){p.s.page=p;SET[p.s.id]=p.s}(p.l||[]).forEach(s=>SET[s.id]=s)});
+/* FPS relativ zur schnellsten Stufe: Mittel über alle Szenen, x = Szene zählt nicht mit */
+for(const s of Object.values(SET)){const sc=(s.page?.sc||[]).filter(c=>!c.x);if(!s.opts||!s.page)continue;
+  for(const q of s.opts){if(s.flat||s.k!=='asa'){q.rel=1;continue}if(q.rel==null){const r=sc.filter(c=>c.i[q.id]).map(c=>c.i[q.id][1]/c.i.low[1]);q.rel=r.reduce((a,b)=>a+b,0)/r.length}}
+  const max=Math.max(...s.opts.map(q=>q.rel));s.opts.forEach(q=>q.cost=Math.round((1-q.rel/max)*100))}
+const opt=(s,id)=>s.opts?.find(q=>q.id===id);
+
+/* Übrige Schlüssel: own merkt sich nur, was du änderst */
+const ROW={};for(const p of REST){p.r=p.k.trim().split('\n').map(l=>{const[k,l2,d='']=l.split('|');return ROW[k]={k,l:l2,d:d[0]==='?'?(d.slice(1)+' Bedeutung aus dem Namen abgeleitet.').trim():d}})}
+let own={};
+/* ---------- Vorlagen und Schätzung ---------- */
+const recOf=s=>typeof s.rec==='function'?s.rec():s.rec;
+const pre=f=>Object.fromEntries(Object.values(SET).map(s=>[s.id,f(s)]));
+
+const PRE={
+ rec:['Empfohlen',()=>({...pre(recOf),lim:cur.lim})],
+ aut:['Wie im UE-5.8-Video',()=>({...pre(s=>s.aut??recOf(s)),lim:cur.lim})],
+ fps:['Maximale FPS',()=>({...pre(s=>s.mn??recOf(s)),lim:cur.lim})],
+ max:['Maximale Qualität',()=>({...pre(s=>s.mx??recOf(s)),lim:cur.lim})],
+ mine:['Meine Datei',()=>({...cur})]};
+const EPIC={cloud:'on',inter:'m',adv:'epic',fx:'epic',sh:'epic',vd:'epic',gi:'epic',fol:'epic',nan:'1',vf:'on',df:'off',lr:'on',cin:'off'};
+const raw=x=>Object.entries(x).reduce((a,[k,v])=>a*(SET[k]?.page&&opt(SET[k],v)?.rel||1),1);
+/* Einzelgewinne lassen sich nicht einfach multiplizieren. K ist so gewählt, dass die Rechnung die Gesamtmessung des Autors trifft (doppelte Bildrate) */
+const AUT={cloud:'off',inter:'off',adv:'med',fx:'high',sh:'high',vd:'epic',gi:'epic',fol:'med',nan:'2',vf:'on',df:'on',lr:'on',cin:'off'};
+const K=Math.log(67/33.5)/Math.log(raw(AUT)/raw(EPIC));
+const gain=(a,b)=>Math.round(((raw(a)/raw(b))**K-1)*100),pct=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v)+'\u00a0%';
+
+/* ---------- Zustand ---------- */
+const FILES={G:{name:'GameUserSettings.ini',enc:'utf-8',text:'',own:false},E:{name:'Engine.ini',enc:'utf-8',text:'',own:false}};
+/* Ohne eigene Dateien: leeres Grundgerüst. Version 5 ist die Dateiversion der Unreal Engine, ohne sie setzt das Spiel vermutlich alles zurück */
+FILES.G.text='[ScalabilityGroups]\r\n\r\n[Startup]\r\n\r\n['+SG+']\r\nVersion=5\r\nVersionMetaTag=4\r\n';FILES.E.text='['+SYS+']\r\n';
+try{Object.assign(hw,JSON.parse(localStorage.getItem('ark-konfig-pc'))||{})}catch{}
+const val=k=>getKey((k.startsWith('r.')?FILES.E:FILES.G).text,k);
+const same=(a,b)=>a===b||(a!=null&&b!=null&&a!==''&&b!==''&&(+a===+b||a.toLowerCase()===b.toLowerCase()));
+function readCur(){return pre(s=>{if(s.num)return String(parseFloat(val(s.num)??'0'));if(!FILES.G.own)return null;
+  const hit=s.opts.find(q=>Object.entries(q.set).every(([k,v])=>k==='ConsoleAccess'||k==='SuperResolutionSystem'||same(val(k),v)));return hit?hit.id:null})}
+let cur=readCur(),sel=PRE.rec[1](),page=PAGES[0],scene=0,right=null,x=50;
+const KEY='ark-konfig-3',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sel));localStorage.setItem(KEY+'-eigen',JSON.stringify(own,(k,v)=>/password/i.test(k)?undefined:v))}catch{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)for(const k in sel)if(s[k]!=null&&(SET[k].num?isFinite(s[k]):opt(SET[k],s[k])))sel[k]=s[k];const w=JSON.parse(localStorage.getItem(KEY+'-eigen'))||{};for(const k in w)if(ROW[k]&&typeof w[k]==='string')own[k]=w[k]}catch{}
+
+function build(){let g=FILES.G.text,e=FILES.E.text;for(const k of BLOCK)e=setKey(e,k,null);
+  for(const s of Object.values(SET)){if(s.need&&!s.need())continue;if(s.num){if(!same(val(s.num),sel[s.id]))g=setKey(g,s.num,(+sel[s.id]||0).toFixed(6));continue}
+    const q=opt(s,sel[s.id]);if(!q)continue;
+    for(const[k,v]of Object.entries(q.set)){if(v!==null&&same(getKey(k.startsWith('r.')?e:g,k),v))continue;k.startsWith('r.')?e=setKey(e,k,v):g=setKey(g,k,v)}}
+  for(const k in own)if(getKey(g,k)!==null)g=setKey(g,k,own[k]);
+  return{g,e}}
+const lines=t=>new Map(t.split(/\r?\n/).filter(l=>/^[^;\[=]+=/.test(l)&&!/^(Paths|PlayedMaps|ConsumedAdvertKeys)=/.test(l)).map(l=>[l.slice(0,l.indexOf('=')).trim(),l.slice(l.indexOf('=')+1).trim()]));
+function changes(){const b=build(),r=[];for(const[f,a,z]of[['G',FILES.G.text,b.g],['E',FILES.E.text,b.e]]){const A=lines(a),Z=lines(z);for(const k of new Set([...A.keys(),...Z.keys()]))if(A.get(k)!==Z.get(k))r.push([FILES[f].name,k,A.get(k)??'–',Z.get(k)??'entfernt'])}return r}
+
+/* ---------- Anzeige ---------- */
+const $=i=>document.getElementById(i),h=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cost=(s,q)=>{const v=s.k==='asa'?q.cost:q.pc;return!v?'0\u00a0%':(q.ca?'ca.\u00a0':typeof v==='string'?'bis\u00a0':'')+'−'+String(v).replace('bis ','')+'\u00a0%'};
+const num1=(s,q)=>s.k==='asa'?q.cost:parseFloat(String(q.pc).replace('bis ',''))||0;
+const yt=(k,t)=>`https://www.youtube.com/watch?v=${VID[k][1]}${t?'&t='+t+'s':''}`,mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const vid=(t,l,k='P')=>`<a href="${yt(k,t)}" target="_blank" rel="noopener">${l} (${mmss(t)})</a>`;
+const bads=(s,q)=>(q.id===recOf(s)?'<span class="bad rec">Empfohlen</span>':'')+(q.id===s.aut?'<span class="bad">UE-5.8-Video</span>':'')+(q.id===cur[s.id]?'<span class="bad">In deiner Datei</span>':'');
+
+for(const[k,[l]]of Object.entries(PRE)){const b=document.createElement('button');b.textContent=l;b.id='pre-'+k;b.onclick=()=>{sel=PRE[k][1]();if(k==='mine')own={};right=null;save();draw()};$('presets').append(b)}
+/* Suche über alle Einstellungen, Treffer springen direkt zur Zeile */
+const INDEX=PAGES.flatMap(p=>[...(p.s?[{p,l:p.t,j:'',x:p.nav+' '+p.s.opts.flatMap(q=>Object.keys(q.set)).join(' ')}]:[]),...(p.l||[]).map(s=>({p,l:s.l,j:s.id,x:s.num||s.opts.flatMap(q=>Object.keys(q.set)).join(' ')})),...(p.r||[]).map(r=>({p,l:r.l,j:r.k,x:r.k+' '+r.d}))].map(e=>({...e,x:(e.l+' '+e.x).toLowerCase()})));
+let jump='';
+function drawNav(center){const v=$('nav'),box=v.parentNode,q=$('find').value.trim().toLowerCase(),keep=[box.scrollTop,v.scrollLeft];
+  if(q){const f=INDEX.filter(e=>e.x.includes(q));v.innerHTML=f.map(e=>`<a href="#${e.p.id}" data-j="${h(e.j)}">${h(e.l)}<span>${h(e.p.nav)}</span></a>`).join('')||'<p class="mut">Nichts gefunden.</p>';return}
+  v.innerHTML=PAGES.map(p=>(p.g?`<h4>${h(p.g)}</h4>`:'')+`<a href="#${p.id}"${p===page?' aria-current="page"':''}>${h(p.nav)}<span>${p.s?h(opt(p.s,sel[p.s.id])?.l??'eigener Wert'):''}</span></a>`).join('');
+  box.scrollTop=keep[0];v.scrollLeft=keep[1];if(center){const a=v.querySelector('[aria-current]');box.scrollTop=a.offsetTop-box.clientHeight/2;v.scrollLeft=a.offsetLeft-v.clientWidth/2}}
+$('find').oninput=()=>drawNav(true);
+$('nav').onclick=e=>{const a=e.target.closest('[data-j]');if(a){jump=a.dataset.j;if(a.hash===location.hash)go()}};
+function drawEst(){const e={...EPIC,dlss:sel.dlss},m={...sel};for(const k in m)if(cur[k]==null||m[k]==null)delete m[k];const c={};for(const k in m)c[k]=cur[k];
+  $('pre-mine').hidden=$('e2w').hidden=!FILES.G.own;$('e1').textContent=pct(gain({...sel},e));$('e2').textContent=pct(gain(m,c))}
+function draw(center){drawNav(center);drawEst();const p=page,i=PAGES.indexOf(p);$('prev').disabled=!i;$('next').textContent=i>=PAGES.length-2?(p.end?'Beide Dateien herunterladen':'Zu den Dateien'):'Weiter';
+  if(p.end)return drawEnd();if(p.start)return drawStart();
+  $('main').innerHTML=`<div class="top"><h2>${h(p.t)}</h2><p>${h(p.p)}</p></div>`+(p.s?compareHtml(p):p.l?`<div class="rows">${p.l.map(rowHtml).join('')}</div>`:restHtml(p));
+  if(p.s)bindCompare(p);else if(p.l)bindRows(p);else bindRest(p)}
+const rel1=(a,all)=>Math.round((1-a/Math.max(...all))*100);
+function optHtml(s){return`<fieldset class="opts" aria-label="Stufe wählen">${s.opts.map((q,i)=>{
+  const sc=s.flat?[]:(s.page.sc||[]).filter(c=>c.src===NEW&&!c.x&&c.i[q.id]).map(c=>rel1(c.i[q.id][1],Object.values(c.i).map(v=>v[1]))),m=[sc.length>1?`Je Szene: ${sc.join(' / ')}\u00a0%.`:'',s.old?.[q.id]?`Zweiter Test: ${rel1(s.old[q.id],Object.values(s.old))}\u00a0%.`:''].filter(Boolean).join(' '),
+  /* Stufe, die trotz schlechterer Qualität mehr kostet als eine höhere */
+  worse=s.opts.slice(0,i).find(a=>num1(s,a)<num1(s,q)),c=cost(s,q);
+  return`<label class="opt"><input type="radio" name="o" id="o-${q.id}" value="${q.id}"${sel[s.id]===q.id?' checked':''}><span><strong>${h(q.l)}</strong>${bads(s,q)}${worse?`<span class="bad" style="color:var(--hot);border-color:var(--hot)">Langsamer als ${h(worse.l)}</span>`:''}</span><span class="cost${/ca|bis/.test(c)?' txt':''}">${c}</span><span class="m"><i style="width:${num1(s,q)}%"></i></span><span class="d">${h(q.d)}${m?` ${m}`:''}</span></label>`}).join('')}</fieldset>`}
+function compareHtml(p){const s=p.s;
+  const pic=p.sc?`<div class="fs" id="fs"><div class="cmp" id="cmp"><div class="L l"></div><div class="L r"></div><span class="tag c"></span><span class="tag a"></span><span class="tag b"></span><button class="grip" id="grip" role="slider" aria-label="Vergleichsregler" aria-valuemin="0" aria-valuemax="100"></button><div class="msg" id="msg">Bilder laden …</div></div></div>
+   <div class="bar2" id="scenes"></div><div class="bar2"><span class="mut">Vergleichen mit</span><span id="rights" class="bar2" style="margin:0"></span><span class="sp"></span><button id="flip">Links/rechts umschalten</button><button id="full">Vollbild</button></div>`:'',need=s.need&&!s.need();
+  return`<div class="cols"><div>${need?`<p class="hint">${s.need===ownG?'Diesen Wert schreibt das Tool nur in deine eigene GameUserSettings.ini. Lade sie auf der <a href="#start">Startseite</a>.':hw.gpu?'Deine Grafikkarte nutzt kein DLSS. Stell die gleiche Stufe bei FSR im Spielmenü ein, in die Datei wird dazu nichts geschrieben.':'Wähle auf der <a href="#start">Startseite</a> deine Grafikkarte. Erst dann wird dieser Wert geschrieben.'}</p>`:''}${pic}${p.vis?p.vis():''}<div class="facts">${s.why?`<p><b>Empfehlung:</b> ${h(opt(s,recOf(s))?.l||'')}. ${h(s.why)}</p>`:''}${s.v?`<div><b>Was die Videos sagen</b><ul class="vids">${s.v.map(([k,t,x])=>`<li><a href="${yt(k,t)}" target="_blank" rel="noopener">${h(VID[k][0])}${t?' '+mmss(t):''}</a><span>${h(x)} <span class="small">(${h(VID[k][2])})</span></span></li>`).join('')}</ul></div>`:''}${p.look?`<p><b>Worauf achten:</b> ${h(p.look)}</p>`:''}${p.note?`<p><b>Gut zu wissen:</b> ${h(p.note)}</p>`:''}${p.facts?`<p>${h(typeof p.facts==='function'?p.facts():p.facts)}</p>`:''}<p class="small mut">${s.src?h(s.src)+' ':''}${p.sc?'<span id="ssrc"></span> ':''}${p.at?vid(p.at,'Stelle im Video ansehen'):p.vl?vid(p.vl[2],p.vl[0],p.vl[1]):''}</p></div></div>
+   <div><span class="kind"><b>${h(KIND[s.k][0])}</b>, ${h(KIND[s.k][1])}</span><p class="mut small" style="margin-bottom:8px">FPS-Einbusse gegenüber der schnellsten Stufe. Oben steht die aufwendigste Stufe, unten die sparsamste.${s.page.sc?.some(c=>c.src===NEW)?' Abweichungen bis etwa 3 % sind Messschwankung.':''}</p>${optHtml(s)}${cur[s.id]==null&&FILES.G.own?'<p class="small mut" style="margin-top:10px">In deiner Datei steht ein eigener Wert, der keiner dieser Stufen entspricht. Beim Herunterladen gilt deine Auswahl hier.</p>':''}</div></div>`}
+function bindCompare(p){const s=p.s;$('main').querySelectorAll('input[name=o]').forEach(r=>r.onchange=()=>{sel[s.id]=r.value;save();drawNav();drawEst();if(p.sc){fitScene(p);drawPics(p)}});
+  if(!p.sc)return;fitScene(p);const c=$('cmp'),g=$('grip');
+  const put=v=>{x=Math.max(0,Math.min(100,v));c.style.setProperty('--x',x+'%');g.setAttribute('aria-valuenow',Math.round(x))};put(x);
+  const at=e=>{const r=c.getBoundingClientRect();put((e.clientX-r.left)/r.width*100)};
+  c.onpointerdown=e=>{if(e.target.closest('#msg'))return;c.setPointerCapture(e.pointerId);at(e);c.onpointermove=at};c.onpointerup=c.onpointercancel=()=>c.onpointermove=null;
+  g.onkeydown=e=>{const d={ArrowLeft:-2,ArrowRight:2,Home:-100,End:100}[e.key];if(d){e.preventDefault();e.stopPropagation();put(x+d)}};
+  $('flip').onclick=()=>put(x>50?0:100);$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('fs').requestFullscreen?.().catch(()=>{});drawPics(p)}
+function fitScene(p){const id=sel[p.s.id];if(!p.sc[scene]?.i[id]){const k=p.sc.findIndex(c=>c.i[id]);scene=k<0?0:k}}
+let job=0;
+function drawPics(p){const s=p.s,sc=p.sc[scene],ids=s.opts.map(q=>q.id).filter(i=>sc.i[i]);
+  /* Stufe ohne eigenes Bild: die nächstgelegene mit Bild zeigen und das klar beschriften */
+  const own=sel[s.id],at=i=>s.opts.findIndex(q=>q.id===i),a=sc.i[own]?own:[...ids].sort((x,y)=>Math.abs(at(x)-at(own))-Math.abs(at(y)-at(own)))[0];if(!ids.includes(right)||right===a)right=ids.find(i=>i!==a);
+  const [ua]=sc.i[a],[ub]=sc.i[right],num=i=>' · '+cost(s,opt(s,i)),kind=sc.ers?'Ersatzbild':sc.src===SIM||sc.sim?'Effekt nachgestellt':sc.src===ASE?'Altes ARK':'',tc=$('cmp').querySelector('.tag.c');tc.textContent=kind;tc.hidden=!kind;
+  $('cmp').querySelector('.tag.a').textContent=(a===own?'Deine Wahl: ':'Kein Bild zu deiner Wahl, hier: ')+opt(s,a).l+num(a);$('cmp').querySelector('.tag.b').textContent=opt(s,right).l+num(right);
+  const u=ua.u||ua,li=u.startsWith(A);
+  $('ssrc').innerHTML=(sc.ers?h(sc.ers.replace(/\.$/,''))+'. ':'')+h(sc.src)+`. Bilder: <a href="${li?'https://www.logicalincrements.com/games/ark':u.startsWith(N)?'https://pcoptimizedsettings.com/ark-survival-ascended-pc-settings-optimization-ue-5-8-update-console-commands/':'https://pcoptimizedsettings.com/ark-survival-ascended-pc-optimization-best-settings-console-commands-for-fps-2025/'}" target="_blank" rel="noopener">${li?'Logical Increments':'PC Optimized Settings'}</a>.`;
+  $('scenes').innerHTML=p.sc.length>1?'<span class="mut">Szene</span>'+p.sc.map((c,i)=>`<button data-i="${i}" aria-pressed="${i===scene}">${i+1}. ${h(c.n)}</button>`).join(''):'';
+  $('scenes').querySelectorAll('button').forEach(b=>b.onclick=()=>{scene=+b.dataset.i;if(!p.sc[scene].i[sel[s.id]])right=null;drawPics(p)});
+  $('rights').innerHTML=ids.filter(i=>i!==a).map(i=>`<button data-i="${i}" aria-pressed="${i===right}">${h(opt(s,i).l)}</button>`).join('');
+  $('rights').querySelectorAll('button').forEach(b=>b.onclick=()=>{right=b.dataset.i;drawPics(p)});
+  const me=++job,m=$('msg'),L=$('cmp').querySelector('.l'),R=$('cmp').querySelector('.r');m.hidden=false;m.textContent='Bilder laden …';
+  const load=(el,u,alt)=>new Promise((ok,no)=>{const t=new Image();t.referrerPolicy='no-referrer';t.onload=()=>{if(me===job){let n=t;if(u.u){n=fxDraw(t,u);n.setAttribute('role','img');n.setAttribute('aria-label',alt)}else t.alt=alt;el.replaceChildren(n)}ok()};t.onerror=no;t.src=u.u||u});
+  Promise.all([load(L,ua,p.t+' '+opt(s,a).l),load(R,ub,p.t+' '+opt(s,right).l)]).then(async()=>{if(me!==job)return;m.hidden=true;for(const i of ids){if(me!==job)return;await new Promise(r=>{const t=new Image();t.referrerPolicy='no-referrer';t.onload=t.onerror=r;t.src=sc.i[i][0].u||sc.i[i][0]})}},
+   ()=>{if(me!==job)return;m.innerHTML=`<span>Die Bilder kommen direkt von der Seite des Autors und laden gerade nicht.<br>Öffne die Datei in einem normalen Browser mit Internet oder warte kurz.</span><button>Nochmals versuchen</button>`;m.querySelector('button').onclick=()=>drawPics(p)})}
+function rowHtml(s){const keys=s.num?s.num:[...new Set(s.opts.flatMap(q=>Object.keys(q.set)))].join(', ');
+  return`<div class="row" data-key="${s.id}"><div><h3>${h(s.l)}</h3><p>${h(s.d)}</p><p class="small">FPS-Einbusse: <b style="color:var(--ink)">${h(COST[s.id]||'nicht gemessen')}</b> · <code>${h(keys)}</code>${cur[s.id]==null&&!s.num&&FILES.G.own?' · eigener Wert in deiner Datei':''}${s.need&&!s.need()?` · <a href="#start">${s.need===ownG?'erst eigene Datei laden':'braucht eine RTX 40 oder 50, Karte wählen'}</a>`:''}</p></div>`+(s.num?`<input type="number" id="n-${s.id}" min="0" max="1000" step="1" value="${h(sel[s.id])}" aria-label="${h(s.l)}">`:`<div class="seg" role="group" aria-label="${h(s.l)}">${s.opts.map(q=>`<button data-s="${s.id}" data-o="${q.id}" aria-pressed="${sel[s.id]===q.id}">${h(q.l)}</button>`).join('')}</div>`)+'</div>'}
+function bindRows(p){$('main').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sel[b.dataset.s]=b.dataset.o;save();b.parentNode.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===b));drawEst()});
+  $('main').querySelectorAll('input[type=number]').forEach(n=>n.oninput=()=>{sel[n.id.slice(2)]=String(Math.max(0,Math.min(1000,+n.value||0)));save()})}
+/* Zeilen für alle Schlüssel ohne eigene Vergleichsseite */
+const BOOL=/^(true|false)$/i,NUM=/^-?\d+(\.\d+)?$/;
+const covered=new Set([...Object.keys(ROW),...Object.values(SET).flatMap(s=>s.num?[s.num]:s.opts.flatMap(q=>Object.keys(q.set)))]);
+const rest=()=>FILES.G.text.split(/\r?\n/).filter(l=>/^[^;\[=]+=/.test(l)).map(l=>[l.slice(0,l.indexOf('=')).trim(),l.slice(l.indexOf('=')+1).trim()]).filter(l=>!covered.has(l[0]));
+function restHtml(p){
+  if(!FILES.G.own)return'<p class="hint">Diese Werte stehen in deiner eigenen GameUserSettings.ini. Lade die Datei auf der <a href="#start">Startseite</a>, dann kannst du sie hier ändern.</p>';
+  if(p.id==='intern')return`<div class="scroll"><table><thead><tr><th>Schlüssel</th><th>Wert</th></tr></thead><tbody>${rest().map(([k,v])=>`<tr><td><code>${h(k)}</code>${LOCK.test(k)?'':' (unbekannt, wird unverändert übernommen)'}</td><td style="white-space:normal">${h(v.length>140?v.slice(0,140)+' …':v)||'leer'}</td></tr>`).join('')}</tbody></table></div>`;
+  return`<div class="rows">${p.r.map(r=>{const a=getKey(FILES.G.text,r.k);if(a===null)return'';const v=own[r.k]??a,b=BOOL.test(a),id='k-'+r.k,lab=`aria-label="${h(r.l)}" data-k="${r.k}"`;
+    return`<div class="row" data-key="${r.k}"><div><h3>${h(r.l)}</h3>${r.d?`<p>${h(r.d)}</p>`:''}<p class="small">FPS-Einbusse: <b style="color:var(--ink)">${h(RC[r.k]||'0 %')}</b> · <code>${r.k}</code><span class="was">${own[r.k]!==undefined?` · bisher ${/password/i.test(r.k)?'verborgen':h(a)||'leer'}`:''}</span></p></div>`+
+    (b?`<div class="seg" role="group" ${lab}>${[['True','Ja'],['False','Nein']].map(([x,t])=>`<button data-v="${x}" aria-pressed="${v.toLowerCase()===x.toLowerCase()}">${t}</button>`).join('')}</div>`:`<input id="${id}" ${lab} type="${/password/i.test(r.k)?'password" autocomplete="new-password':NUM.test(a)?'number" step="any':'text'}" value="${h(v)}">`)+'</div>'}).join('')}</div>`}
+function setOwn(k,v){const a=getKey(FILES.G.text,k);if(NUM.test(a)){if(v.trim()===''||!isFinite(v))v=a;else if(/\.\d{6}$/.test(a))v=(+v).toFixed(6)}v=v.replace(/[\r\n]/g,'');if(same(a,v)||a===v)delete own[k];else own[k]=v;save();
+  const w=$('main').querySelector(`[data-key="${k}"] .was`);if(w)w.textContent=own[k]!==undefined?' · bisher '+(/password/i.test(k)?'verborgen':a||'leer'):''}
+function bindRest(){$('main').querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>setOwn(i.dataset.k,i.value));
+  $('main').querySelectorAll('.seg[data-k]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;setOwn(g.dataset.k,b.dataset.v);g.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===b))})}
+function consoleLine(){const e=build().e;return[...lines(e)].filter(([k])=>k.startsWith('r.')).map(([k,v])=>k+' '+v).join(' | ')}
+const drop=()=>`<div class="drop"><div><b>Grundlage: <span id="base"></span></b><p class="mut small">Zieh GameUserSettings.ini und Engine.ini hierher oder wähle sie aus. Die Dateien bleiben auf deinem PC, es wird nichts hochgeladen.</p></div><div><input type="file" id="pick" accept=".ini" multiple hidden><button id="pickb">INI-Dateien laden</button></div></div><p id="err" role="alert" style="color:var(--hot)"></p>`;
+function bindDrop(){$('base').textContent=FILES.G.own||FILES.E.own?[FILES.G.own&&'deine GameUserSettings.ini',FILES.E.own&&'deine Engine.ini'].filter(Boolean).join(' und '):'neutrales Grundgerüst, noch keine eigenen Dateien';$('pickb').onclick=()=>$('pick').click();$('pick').onchange=e=>take(e.target.files)}
+const INI='C:\\Program Files (x86)\\Steam\\steamapps\\common\\ARK Survival Ascended\\ShooterGame\\Saved\\Config\\Windows';
+const pathBox=(id,t)=>`<div class="path"><pre id="${id}">${h(t)}</pre><button data-c="${id}">Kopieren</button></div>`;
+function bindCopy(){$('main').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.c),done=()=>{b.textContent='Kopiert';setTimeout(()=>b.textContent='Kopieren',1500)};
+  const pickText=()=>{const r=document.createRange();r.selectNodeContents(t);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Markiert, jetzt Ctrl+C'};navigator.clipboard?navigator.clipboard.writeText(t.textContent).then(done,pickText):pickText()})}
+/* Startseite: System wählen, eigene Dateien laden */
+function drawStart(){const q=[['gpu','Grafikkarte',[['n5','NVIDIA RTX 50'],['n4','NVIDIA RTX 40'],['n2','NVIDIA RTX 20 oder 30'],['x','AMD, Intel oder ältere NVIDIA']],'Bestimmt, ob DLSS und Frame Generation in die Datei geschrieben werden.'],['vram','Grafikspeicher',[['6','bis 6 GB'],['8','8 GB'],['12','10 bis 12 GB'],['16','16 GB'],['24','24 GB und mehr']],'Bestimmt die empfohlene Texturstufe. Du findest ihn im Task-Manager unter Leistung, GPU, dedizierter Speicher.'],['res','Monitor',[['1920x1080','1920 × 1080'],['2560x1440','2560 × 1440'],['3440x1440','3440 × 1440'],['3840x2160','3840 × 2160'],['5120x1440','5120 × 1440']],'Bestimmt die empfohlene Upscaling-Stufe.']];
+  $('main').innerHTML=`<div class="top"><h2>${h(page.t)}</h2><p>Vergleiche jede Einstellung im Bild, sieh ihre FPS-Einbusse in Prozent und lade am Ende fertige Dateien herunter. Die Prozentangaben stammen aus Tests und Videos bis Dezember 2026.</p></div>
+  <div class="steps"><section><h3>1. Dein PC</h3>${q.map(([k,l,o,d])=>`<div class="row" style="border:0;padding:4px 0"><div><h4 style="margin:0">${l}</h4><p>${d}</p></div><div class="seg" role="group" aria-label="${l}" data-hw="${k}">${o.map(([v,t])=>`<button data-v="${v}" aria-pressed="${hw[k]===v}">${t}</button>`).join('')}</div></div>`).join('')}</section>
+  <section><h3>2. Deine bisherigen Dateien (empfohlen)</h3><p class="mut">So bleiben Steuerung, Ton und Servereinstellungen erhalten und du siehst, was sich ändert. Du findest beide Dateien in Steam: Rechtsklick auf das Spiel, <b>Verwalten</b>, <b>Lokale Dateien durchsuchen</b>, dann <code>ShooterGame\\Saved\\Config\\Windows</code>.</p>${drop()}</section>
+  <section><h3>3. Einstellungen durchgehen</h3><p class="mut">Die Empfehlungen sind schon gewählt. Wenn es schnell gehen soll, kannst du die Dateien direkt holen.</p><div class="act" style="margin:0"><button class="main" id="go1">Einstellungen ansehen</button><button id="go2">Direkt zu den Dateien</button></div></section></div>`;
+  bindDrop();$('go1').onclick=()=>location.hash=PAGES[1].id;$('go2').onclick=()=>location.hash='fertig';
+  $('main').querySelectorAll('[data-hw]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const old=Object.values(SET).map(s=>[s,recOf(s)]);hw[g.dataset.hw]=b.dataset.v;try{localStorage.setItem('ark-konfig-pc',JSON.stringify(hw))}catch{}
+    /* nur Werte nachziehen, die noch auf der alten Empfehlung stehen */
+    for(const[s,r]of old)if(sel[s.id]===r)sel[s.id]=recOf(s)??cur[s.id];save();draw()})}
+/* Wolken und Rest für die Spielkonsole */
+const cloudLine=()=>{const q=opt(SET.cloud,sel.cloud);return q?Object.entries(q.set).filter(([k,v])=>k.startsWith('r.')&&v!=null).map(([k,v])=>k+' '+v).join(' | '):''};
+function drawEnd(){const c=changes(),mine=FILES.G.own;
+  $('main').innerHTML=`<div class="top"><h2>${h(page.t)}</h2><p>${mine?'Alles, was du nicht angefasst hast, bleibt unverändert, auch Server, Steuerung und Ton.':'Du hast noch keine eigenen Dateien geladen. Die Dateien enthalten deshalb nur Grafikwerte. Ersetzt du damit deine alte GameUserSettings.ini, gehen Steuerung, Ton und Servereinstellungen verloren. Besser zuerst deine Dateien laden.'}</p></div>${drop()}
+  <div class="big"><div><b>${$('e1').textContent}</b>geschätzt gegenüber alles auf Epic mit Wolken</div>${mine?`<div><b>${$('e2').textContent}</b>geschätzt gegenüber deiner bisherigen Datei</div>`:''}<div><b>${c.length}</b>${mine?(c.length===1?'geänderte Zeile':'geänderte Zeilen'):'Zeilen in den neuen Dateien'}</div></div>
+  <div class="act"><button class="main" id="dG">GameUserSettings.ini herunterladen</button><button class="main" id="dE">Engine.ini herunterladen</button></div>
+  <section class="guide steps"><h3>Anleitung: Wohin mit den Dateien?</h3>
+   <section><h4>Weg 1: über die Steam-Bibliothek</h4><ol><li>ARK ganz schliessen. Das Spiel überschreibt die Dateien sonst beim Beenden.</li><li>In Steam auf <b>Bibliothek</b> gehen und mit rechts auf <b>ARK: Survival Ascended</b> klicken.</li><li><b>Verwalten</b> und dann <b>Lokale Dateien durchsuchen</b> wählen. Der Spielordner öffnet sich.</li><li>Nacheinander öffnen: <code>ShooterGame</code>, <code>Saved</code>, <code>Config</code>, <code>Windows</code>.</li><li>Die alten Dateien in einen Sicherungsordner kopieren.</li><li>Die zwei neuen Dateien hineinziehen und <b>Ersetzen</b> bestätigen.</li></ol></section>
+   <section><h4>Weg 2: direkt im Windows-Explorer</h4><p>Pfad kopieren, im Explorer oben in die Adresszeile einfügen und Enter drücken. Hast du Steam oder die Bibliothek auf einem anderen Laufwerk, beginnt der Pfad zum Beispiel mit <code>D:\\SteamLibrary\\steamapps\\common</code>.</p>${pathBox('p1',INI)}</section>
+   <section><h4>Epic Games oder eigener Server</h4><p>Im Epic Games Launcher: Bibliothek, drei Punkte neben dem Spiel, <b>Verwalten</b>, dann das Ordnersymbol bei der Installation. Der Weg ab <code>ShooterGame</code> ist derselbe. Bei einem dedizierten Server liegen die Dateien im Serverordner unter <code>ShooterGame\\Saved\\Config\\WindowsServer</code>, dort wirken nur die Serverwerte.</p></section>
+   <section><h4>Danach</h4><ol><li>Heisst eine Datei wegen des Browsers «GameUserSettings (1).ini», entferne das «(1)».</li><li>Fehlt der Ordner <code>Saved</code>, starte das Spiel einmal bis ins Hauptmenü.</li><li>Rechtsklick auf <code>Engine.ini</code>, <b>Eigenschaften</b>, <b>Schreibgeschützt</b> ankreuzen. So setzt das Spiel sie nicht zurück. Bei <code>GameUserSettings.ini</code> bitte nicht, sonst speichert das Menü nichts mehr.</li><li>Im Spielmenü prüfen, ob ${nv()?'DLSS auf der gewählten Stufe steht':'dein Upscaling (DLSS oder FSR) auf '+h(opt(SET.dlss,sel.dlss)?.l||'')+' steht'}, und Reflex einschalten, falls vorhanden.</li></ol></section>
+   <section><h4>Wieder rückgängig machen</h4><p>Gesicherte Dateien zurückkopieren. Ohne Sicherung beide Dateien löschen, das Spiel legt sie beim nächsten Start mit Standardwerten neu an. Servereinstellungen im Einzelspieler sind dann auch zurückgesetzt.</p></section>
+   <section><h4>PS5 und Xbox</h4><p>Dort gibt es keinen Zugriff auf die Dateien. Du kannst die Stufen von Hand im Spielmenü übernehmen und die Befehle unten in die Konsole eingeben.</p></section></section>
+  <div class="two guide"><section><h3>Konsole nach dem Start</h3>${cloudLine()?`<p class="mut">Die Wolken stellt das Spiel nach jedem Start zurück. Im Spiel die Konsole öffnen (Taste links neben der 1, in den Einstellungen «Console Access» einschalten) und einfügen:</p>${pathBox('c1',cloudLine())}`:'<p class="mut">Mit vollen Wolken ist kein Befehl nötig.</p>'}<p class="mut" style="margin-top:14px">Falls die Engine.ini nicht greift, alles auf einmal:</p>${pathBox('c2',consoleLine()||'–')}</section>
+  <section><h3>${mine?'Geänderte Zeilen':'Inhalt der neuen Dateien'}</h3>${c.length?`<div class="scroll"><table><thead><tr><th>Einstellung</th>${mine?'<th>Bisher</th>':''}<th>Neu</th></tr></thead><tbody>${c.map(r=>/password/i.test(r[1])?[r[0],r[1],'verborgen','geändert']:r).map(r=>`<tr><td>${h(r[1])}</td>${mine?`<td>${h(r[2])}</td>`:''}<td>${h(r[3])}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Deine Auswahl entspricht genau deiner Datei.</p>'}</section>
+  <section><h3>Ausserhalb der Dateien</h3><p class="mut">Tipps für Windows und Treiber, ohne Einfluss auf das Bild:</p><ol><li>Resizable BAR im BIOS aktivieren.</li><li>Windows-Spielmodus und hardwarebeschleunigte GPU-Planung einschalten.</li><li>Energieprofil «Höchstleistung» wählen, in Windows und im Grafiktreiber.</li><li>XMP- oder EXPO-Profil für den Arbeitsspeicher aktivieren.</li></ol></section>
+  <section><h3>Woher die Prozente kommen</h3><p class="mut">Gemessene Werte sind Mittelwerte aus den Vergleichsbildern von PC Optimized Settings. Der ältere Test lief auf einer RTX 4090. Einzelgewinne addieren sich nicht voll. Die Summe ist deshalb an der Gesamtmessung aus dem UE-5.8-Video geeicht: Dort lief die optimierte Fassung doppelt so schnell wie alles auf Epic. Werte aus dem alten ARK, errechnete und geschätzte Werte zeigt das Tool an, rechnet sie aber nicht in die Summe ein. Unterschiede bis etwa 3 % können Messschwankung sein, und auf deinem PC fallen die Werte anders aus.</p>
+  <p class="mut" style="margin-top:10px">Zum Vergleich ein Video vom 18.12.2026 mit einer RX 9070 XT in 4K: Gegenüber dem Preset Low verlor Medium 40 %, High 51 % und Epic 46 %. Die Laufwege waren verschieden, deshalb ist das nur ein grober Rahmen.</p>
+  <p class="small" style="margin-top:12px">Quellen: ${Object.values(VID).map(v=>`<a href="https://www.youtube.com/watch?v=${v[1]}" target="_blank" rel="noopener">${h(v[0])} (${h(v[2])})</a>`).join(', ')}, <a href="https://www.youtube.com/watch?v=6wrBpggrBwU" target="_blank" rel="noopener">RX 9070 XT Benchmarks (18.12.2026)</a>, <a href="https://www.pcgamer.com/ark-survival-evolved-is-the-new-crysis-of-pc-hardware/" target="_blank" rel="noopener">PC Gamer</a>, <a href="https://www.logicalincrements.com/games/ark" target="_blank" rel="noopener">Logical Increments</a>.</p></section></div>`;
+  bindDrop();bindCopy();$('dG').onclick=()=>dl('G');$('dE').onclick=()=>dl('E')}
+function dl(f){const b=build(),F=FILES[f],u=URL.createObjectURL(new Blob([encode({enc:F.enc,text:f==='G'?b.g:b.e})],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=F.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+async function take(list){const bad=[];if($('err'))$('err').textContent='';for(const f of list){const d=decode(await f.arrayBuffer()),t=/^\[(ScalabilityGroups|\/Script\/ShooterGame\.ShooterGameUserSettings)\]/im.test(d.text)?'G':/^\[(Core\.System|SystemSettings)\]/im.test(d.text)||/^engine/i.test(f.name)?'E':null;if(t)Object.assign(FILES[t],d,{own:true});else bad.push(f.name)}
+  const old=cur;cur=readCur();if(sel.lim===old.lim)sel.lim=cur.lim;for(const k in sel)sel[k]??=cur[k];save();draw();
+  if(bad.length&&$('err'))$('err').textContent='Nicht erkannt: '+bad.join(', ')+'. Gebraucht werden GameUserSettings.ini und Engine.ini aus dem ARK-Ordner.'}
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('over')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('over');if(e.dataTransfer.files.length)take(e.dataTransfer.files)});
+function go(){const p=PAGES.find(p=>'#'+p.id===location.hash)||PAGES[0];if(p!==page){page=p;scene=0;right=null;x=50}draw(true);scrollTo(0,0);if(jump){const r=$('main').querySelector(`[data-key="${jump}"]`);jump='';if(r){r.scrollIntoView({block:'center'});r.querySelector('input,button')?.focus({preventScroll:true})}}}
+addEventListener('hashchange',go);$('get').onclick=()=>location.hash='fertig';$('prev').onclick=()=>location.hash=PAGES[Math.max(0,PAGES.indexOf(page)-1)].id;
+$('next').onclick=()=>{if(page.end){dl('G');setTimeout(()=>dl('E'),600)}else location.hash=PAGES[PAGES.indexOf(page)+1].id};
+go();
+</script>
+</body>
+</html>
